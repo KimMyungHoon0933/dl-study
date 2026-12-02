@@ -194,8 +194,10 @@ def L_layer_model(X, Y, layer_dims, num_iterations, learning_rate, X_test, Y_tes
         "test_cost_list": [],
         "train_accuracy": [],
         "test_accuracy": [],
-        "accuracy_iterations":[]
+        "accuracy_iterations":[],
     }
+    _, ZL_initial, _ = L_model_forward(X, parameters)
+    history["initial_train_cost"] = compute_cost(ZL_initial, Y)
 
     for i in range(num_iterations):
         AL,ZL,caches=L_model_forward(X, parameters)
