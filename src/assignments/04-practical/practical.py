@@ -51,6 +51,10 @@ def initialize_parameters_deep(layer_dims,seed=None,method="He"):
             parameters[f"W{l}"] = np.random.randn(layer_dims[l], layer_dims[l-1]) * 10
             parameters[f"b{l}"] = np.zeros((layer_dims[l], 1))
 
+        if method == "randn_small":
+            parameters[f"W{l}"] = np.random.randn(layer_dims[l], layer_dims[l-1]) * 0.1
+            parameters[f"b{l}"] = np.zeros((layer_dims[l], 1))
+
 
     return parameters # 
 
@@ -614,6 +618,10 @@ def main():
     parameters_HE=initialize_parameters_deep(layer_dims)
     parameters_HE,history=L_layer_model(train_X, train_Y, layer_dims, 15000, 0.01, test_X, test_Y,parameters_HE)
     history_to_print(history,title="He 초기화 ")
+
+    parameters_small=initialize_parameters_deep(layer_dims,method="randn_small")
+    parameters_small,history=L_layer_model(train_X, train_Y, layer_dims, 15000, 0.01, test_X, test_Y,parameters_small)
+    history_to_print(history,title="randn*0.1 초기화 ")
 
     plt.figure(figsize=(15, 4))
 
