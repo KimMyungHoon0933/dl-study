@@ -602,7 +602,7 @@ def main():
 
 
     # 가중치 초기화
-    layer_dims=[2, 16, 16, 1]
+    layer_dims= [2, 10, 5, 1]
     parameters_zero=initialize_parameters_deep(layer_dims,method="zero")
     parameters_zero,history_zero=L_layer_model(train_X, train_Y, layer_dims, 15000, 0.01, test_X, test_Y,parameters_zero)
     history_to_print(history_zero,title="zero 초기화 ")
