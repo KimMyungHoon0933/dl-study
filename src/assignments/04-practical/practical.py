@@ -78,6 +78,13 @@ def history_to_print(history,title=None):
         print("\n")
 
 
+#학습 곡선만 그림
+def train_cost_function_plot(history,title=None):
+    horizontal = np.arange(1, len(history["cost_list"]) + 1)
+    plt.plot(horizontal, history["cost_list"], label=title)
+
+
+
 
 #비용함수
 def compute_cost(ZL,Y):
@@ -700,21 +707,43 @@ def main():
 #        parameters,history=dr_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,keep_prob=i,parameters=parameters)
 #        history_to_print_W(history,parameters,title=f"{i} dr 값: ")
     
-#    lam=0.7
-#    keep_dr=0.86
-#    parameters=initialize_parameters_deep(layer_dims)
-#    parameters,history=L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters)
-#    print_test_accuracy(history,parameters,test_X,test_Y,title="정규화 없음: ")
+    lam=0.7
+    keep_dr=0.86
+    parameters_normal=initialize_parameters_deep(layer_dims)
+    parameters_normal,history_normal=L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters_normal)
+    print_test_accuracy(history_normal,parameters_normal,test_X,test_Y,title="정규화 없음: ")
 
 
-#    parameters=initialize_parameters_deep(layer_dims)
-#    parameters,history=regular_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters,lambd=lam)
-#    print_test_accuracy(history,parameters,test_X,test_Y,title="L2 best: ")
+    parameters_L2=initialize_parameters_deep(layer_dims)
+    parameters_L2,history_L2=regular_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters_L2,lambd=lam)
+    print_test_accuracy(history_L2,parameters_L2,test_X,test_Y,title="L2 best: ")
 
     
-#    parameters=initialize_parameters_deep(layer_dims)
-#    parameters,history=dr_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,keep_prob=keep_dr,parameters=parameters)
-#    print_test_accuracy(history,parameters,test_X,test_Y,title="dr best: ")
+    parameters_dr=initialize_parameters_deep(layer_dims)
+    parameters_dr,history_dr=dr_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,keep_prob=keep_dr,parameters=parameters_dr)
+    print_test_accuracy(history_dr,parameters_dr,test_X,test_Y,title="dr best: ")
+
+    plt.figure(figsize=(15, 4))
+
+    models = [
+        (parameters_normal, "no regularaztion"),
+        (parameters_L2, "L2 regularazation"),
+        (parameters_dr, "dropout"),
+    ]
+
+    for panel, (params, title) in enumerate(models, start=1):
+        plt.subplot(1, 3, panel)
+        plot_decision_boundary(
+            lambda X_grid: predict(params, X_grid),
+            train_X,
+            train_Y,
+            title=title,
+        )
+        plt.xlabel("x1")
+        plt.ylabel("x2")
+
+    plt.tight_layout()
+    plt.show()
 
 
     #입력 정규화
@@ -728,13 +757,27 @@ def main():
     parameters,history=L_layer_model(A_train, train_Y, layer_dims, 10000, 0.3, dev_X, dev_Y,parameters)
     print_train_cost(history,title="정규화 없음 학습률 0.3: ")
 
+    train_cost_function_plot(history,title='UnNormalized lr=0.003')
+
     parameters=initialize_parameters_deep(layer_dims)
     parameters,history=L_layer_model(A_train, train_Y, layer_dims, 10000, 0.003, dev_X, dev_Y,parameters)
     print_train_cost(history,title="정규화 없음 학습률 0.003: ")
+    
+    train_cost_function_plot(history,title='UnNormalized lr=0.3')
+
+
 
     parameters=initialize_parameters_deep(layer_dims)
     parameters,history=L_layer_model(A_train_regular, train_Y, layer_dims, 10000, 0.3, dev_X, dev_Y,parameters)
     print_train_cost(history,title="정규화 있음 학습률 0.3: ")
+
+    train_cost_function_plot(history,title='input Normalized ')
+    plt.legend()
+    plt.xlabel("num_iterations")
+    plt.ylabel("cost")
+    plt.yscale("log")
+    plt.show()
+
 
     # 기울기 검증 
     X=np.random.normal(0, 1, size=(4, 20))
