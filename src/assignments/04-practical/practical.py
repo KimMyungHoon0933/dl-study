@@ -723,26 +723,26 @@ def main():
     parameters_dr,history_dr=dr_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,keep_prob=keep_dr,parameters=parameters_dr)
     print_test_accuracy(history_dr,parameters_dr,test_X,test_Y,title="dr best: ")
 
-    plt.figure(figsize=(15, 4))
+    
+    historys=[history_normal,history_L2,history_dr]
+    titles=["No regularaztion","L2 regularaztion","dropout "]
 
-    models = [
-        (parameters_normal, "no regularaztion"),
-        (parameters_L2, "L2 regularazation"),
-        (parameters_dr, "dropout"),
-    ]
+    plt.figure(figsize=(12, 3))
 
-    for panel, (params, title) in enumerate(models, start=1):
-        plt.subplot(1, 3, panel)
-        plot_decision_boundary(
-            lambda X_grid: predict(params, X_grid),
-            train_X,
-            train_Y,
-            title=title,
-        )
-        plt.xlabel("x1")
-        plt.ylabel("x2")
+    for i in range(3):
+        plt.subplot(1, 3, i + 1)
 
-    plt.tight_layout()
+        horizontal = np.arange(1, len(historys[i]["cost_list"]) + 1)
+
+        plt.plot(horizontal, historys[i]["cost_list"], label="train")
+        plt.plot(horizontal, historys[i]["test_cost_list"], label="dev")
+
+        plt.title(titles[i])
+        plt.xlabel("num_iterations")
+        plt.ylabel("cost")
+
+        plt.legend()
+    
     plt.show()
 
 
@@ -758,6 +758,7 @@ def main():
     print_train_cost(history,title="정규화 없음 학습률 0.3: ")
 
     train_cost_function_plot(history,title='UnNormalized lr=0.003')
+
 
     parameters=initialize_parameters_deep(layer_dims)
     parameters,history=L_layer_model(A_train, train_Y, layer_dims, 10000, 0.003, dev_X, dev_Y,parameters)
