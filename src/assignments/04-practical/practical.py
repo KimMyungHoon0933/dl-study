@@ -723,6 +723,9 @@ def main():
     parameters_dr,history_dr=dr_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,keep_prob=keep_dr,parameters=parameters_dr)
     print_test_accuracy(history_dr,parameters_dr,test_X,test_Y,title="dr best: ")
 
+    print("최소 dev 비용 dropout 훈련 정확도: ", history_dr["train_accuracy"][408])
+    print("최소 dev 비용 dropout dev 정확도: ",history_dr["test_accuracy"][408])
+
     
     historys=[history_normal,history_L2,history_dr]
     titles=["No regularaztion","L2 regularaztion","dropout "]
