@@ -709,44 +709,44 @@ def main():
     
     lam=0.7
     keep_dr=0.86
-    parameters_normal=initialize_parameters_deep(layer_dims)
-    parameters_normal,history_normal=L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters_normal)
-    print_test_accuracy(history_normal,parameters_normal,test_X,test_Y,title="정규화 없음: ")
+#    parameters_normal=initialize_parameters_deep(layer_dims)
+#    parameters_normal,history_normal=L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters_normal)
+#    print_test_accuracy(history_normal,parameters_normal,test_X,test_Y,title="정규화 없음: ")
 
 
-    parameters_L2=initialize_parameters_deep(layer_dims)
-    parameters_L2,history_L2=regular_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters_L2,lambd=lam)
-    print_test_accuracy(history_L2,parameters_L2,test_X,test_Y,title="L2 best: ")
-
-    
-    parameters_dr=initialize_parameters_deep(layer_dims)
-    parameters_dr,history_dr=dr_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,keep_prob=keep_dr,parameters=parameters_dr)
-    print_test_accuracy(history_dr,parameters_dr,test_X,test_Y,title="dr best: ")
-
-    print("최소 dev 비용 dropout 훈련 정확도: ", history_dr["train_accuracy"][408])
-    print("최소 dev 비용 dropout dev 정확도: ",history_dr["test_accuracy"][408])
+#    parameters_L2=initialize_parameters_deep(layer_dims)
+#    parameters_L2,history_L2=regular_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters_L2,lambd=lam)
+#    print_test_accuracy(history_L2,parameters_L2,test_X,test_Y,title="L2 best: ")
 
     
-    historys=[history_normal,history_L2,history_dr]
-    titles=["No regularaztion","L2 regularaztion","dropout "]
+#    parameters_dr=initialize_parameters_deep(layer_dims)
+#    parameters_dr,history_dr=dr_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,keep_prob=keep_dr,parameters=parameters_dr)
+#    print_test_accuracy(history_dr,parameters_dr,test_X,test_Y,title="dr best: ")
 
-    plt.figure(figsize=(12, 3))
+#    print("최소 dev 비용 dropout 훈련 정확도: ", history_dr["train_accuracy"][408])
+#    print("최소 dev 비용 dropout dev 정확도: ",history_dr["test_accuracy"][408])
 
-    for i in range(3):
-        plt.subplot(1, 3, i + 1)
-
-        horizontal = np.arange(1, len(historys[i]["cost_list"]) + 1)
-
-        plt.plot(horizontal, historys[i]["cost_list"], label="train")
-        plt.plot(horizontal, historys[i]["test_cost_list"], label="dev")
-
-        plt.title(titles[i])
-        plt.xlabel("num_iterations")
-        plt.ylabel("cost")
-
-        plt.legend()
     
-    plt.show()
+#    historys=[history_normal,history_L2,history_dr]
+#    titles=["No regularaztion","L2 regularaztion","dropout "]
+
+#    plt.figure(figsize=(12, 3))
+
+#    for i in range(3):
+#        plt.subplot(1, 3, i + 1)
+
+#        horizontal = np.arange(1, len(historys[i]["cost_list"]) + 1)
+
+#        plt.plot(horizontal, historys[i]["cost_list"], label="train")
+#        plt.plot(horizontal, historys[i]["test_cost_list"], label="dev")
+
+#        plt.title(titles[i])
+#        plt.xlabel("num_iterations")
+#        plt.ylabel("cost")
+
+#        plt.legend()
+    
+#    plt.show()
 
 
     #입력 정규화
