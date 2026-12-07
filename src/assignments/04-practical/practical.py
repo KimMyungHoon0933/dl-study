@@ -596,6 +596,44 @@ def debug_dropout_gradient_checks_test(X,Y,keep_prob):
 
     return error
 
+def debug_nofix_dropout_gradient_checks_test(X,Y,keep_prob):
+    #초기 파라미터 설정
+    layer_dims = [4, 5, 3, 1]
+    L=len(layer_dims)
+    parameters={}
+    rng = np.random.default_rng(0)
+    np.random.seed(0)
+    for l in range(1,L):
+        
+        parameters[f"W{l}"] = np.random.randn(layer_dims[l], layer_dims[l-1]) * np.sqrt(2.0 / layer_dims[l-1])
+        parameters[f"b{l}"] = rng.normal(size=(layer_dims[l], 1)) * 0.1
+    
+    #기울기 계산 
+    AL,ZL,caches=dr_L_model_forward(X,parameters,keep_prob)
+    grads=dr_L_model_backward(ZL,Y,caches)
+    analytic_grad = flatten_grads(grads)
+
+    #theta용 비용함수
+    def theta_cost_function(theta):
+        restored_parameters = {}
+        start = 0
+
+        for l in range(1, L):
+            for key in (f"W{l}", f"b{l}"):
+                size = parameters[key].size
+                shape = parameters[key].shape
+
+                restored_parameters[key] = theta[start:start + size].reshape(shape)
+                start += size
+
+        _, ZL, _ = dr_L_model_forward(X, restored_parameters,keep_prob)
+        return compute_cost(ZL, Y)
+    
+    #실제 기울기 검증 
+    theta=flatten_parame(parameters)
+    error=grad_check(theta_cost_function,theta,analytic_grad,epsilon=1e-5)
+
+    return error
 
 def main():
     np.random.seed(1)
@@ -796,6 +834,9 @@ def main():
 
     error=debug_dropout_gradient_checks_test(X,Y,0.86)
     print("dropout 기울기 검증",error)
+
+    error= debug_nofix_dropout_gradient_checks_test(X,Y,0.86)
+    print("고정 안 된 dropout 기울기 검증",error)
 
     error=L2_gradient_checks_test(train_X,train_Y,0.07)
     print("L2_기울기 오차: ", error)
