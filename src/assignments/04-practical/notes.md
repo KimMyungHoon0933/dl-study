@@ -376,6 +376,7 @@ def L2_linear_backward(dZ, cache,W,lambd):
 ```
 
 결과 
+
 > L2_기울기 오차:  3.45128531187505e-11
 
 
