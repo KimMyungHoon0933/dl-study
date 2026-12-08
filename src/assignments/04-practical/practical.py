@@ -236,6 +236,8 @@ def history_to_print_W(history,parameters,title=None):
     for name, W in parameters.items():
         if name.startswith("W"):
             squared_weights += np.sum(W ** 2)
+        
+    squared_weights=np.sqrt(squared_weights)
 
     if title == None:
         print(title, "최종 W 크기", squared_weights)
@@ -259,9 +261,13 @@ def history_to_print_W(history,parameters,title=None):
 
 
 from utils.grad_check import grad_check
-def L2_gradient_checks_test(X,Y,lambd):
+def L2_gradient_checks_test(X,Y,lambd,layer_dims=None):
     #초기 파라미터 설정
-    layer_dims = [2, 4, 3, 1]
+
+    if layer_dims== None:
+        layer_dims = [2, 4, 3, 1]
+
+
     L=len(layer_dims)
     parameters={}
     rng = np.random.default_rng(0)
@@ -718,9 +724,9 @@ def main():
 
     lambds=[0,0.1,0.7,3,30]
 
- #   for i in lambds:
- #       parameters,history=regular_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,lambd=i)
- #      history_to_print_W(history,parameters,title=f"{i} lambda 값: ")
+    for i in lambds:
+        parameters,history=regular_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,lambd=i)
+        history_to_print_W(history,parameters,title=f"{i} lambda 값: ")
 
 
     #dropout
@@ -747,44 +753,44 @@ def main():
     
     lam=0.7
     keep_dr=0.86
-#    parameters_normal=initialize_parameters_deep(layer_dims)
-#    parameters_normal,history_normal=L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters_normal)
-#    print_test_accuracy(history_normal,parameters_normal,test_X,test_Y,title="정규화 없음: ")
+    parameters_normal=initialize_parameters_deep(layer_dims)
+    parameters_normal,history_normal=L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters_normal)
+    print_test_accuracy(history_normal,parameters_normal,test_X,test_Y,title="정규화 없음: ")
 
 
-#    parameters_L2=initialize_parameters_deep(layer_dims)
-#    parameters_L2,history_L2=regular_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters_L2,lambd=lam)
-#    print_test_accuracy(history_L2,parameters_L2,test_X,test_Y,title="L2 best: ")
+    parameters_L2=initialize_parameters_deep(layer_dims)
+    parameters_L2,history_L2=regular_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,parameters_L2,lambd=lam)
+    print_test_accuracy(history_L2,parameters_L2,test_X,test_Y,title="L2 best: ")
 
     
-#    parameters_dr=initialize_parameters_deep(layer_dims)
-#    parameters_dr,history_dr=dr_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,keep_prob=keep_dr,parameters=parameters_dr)
-#    print_test_accuracy(history_dr,parameters_dr,test_X,test_Y,title="dr best: ")
+    parameters_dr=initialize_parameters_deep(layer_dims)
+    parameters_dr,history_dr=dr_L_layer_model(train_X, train_Y, layer_dims, 30000, 0.3, dev_X, dev_Y,keep_prob=keep_dr,parameters=parameters_dr)
+    print_test_accuracy(history_dr,parameters_dr,test_X,test_Y,title="dr best: ")
 
 #    print("최소 dev 비용 dropout 훈련 정확도: ", history_dr["train_accuracy"][408])
 #    print("최소 dev 비용 dropout dev 정확도: ",history_dr["test_accuracy"][408])
 
     
-#    historys=[history_normal,history_L2,history_dr]
-#    titles=["No regularaztion","L2 regularaztion","dropout "]
+    historys=[history_normal,history_L2,history_dr]
+    titles=["No regularaztion","L2 regularaztion","dropout "]
 
-#    plt.figure(figsize=(12, 3))
+    plt.figure(figsize=(12, 3))
 
-#    for i in range(3):
-#        plt.subplot(1, 3, i + 1)
+    for i in range(3):
+        plt.subplot(1, 3, i + 1)
 
-#        horizontal = np.arange(1, len(historys[i]["cost_list"]) + 1)
+        horizontal = np.arange(1, len(historys[i]["cost_list"]) + 1)
 
-#        plt.plot(horizontal, historys[i]["cost_list"], label="train")
-#        plt.plot(horizontal, historys[i]["test_cost_list"], label="dev")
+        plt.plot(horizontal, historys[i]["cost_list"], label="train")
+        plt.plot(horizontal, historys[i]["test_cost_list"], label="dev")
 
-#        plt.title(titles[i])
-#        plt.xlabel("num_iterations")
-#        plt.ylabel("cost")
+        plt.title(titles[i])
+        plt.xlabel("num_iterations")
+        plt.ylabel("cost")
 
-#        plt.legend()
+        plt.legend()
     
-#    plt.show()
+    plt.show()
 
 
     #입력 정규화
@@ -798,14 +804,14 @@ def main():
     parameters,history=L_layer_model(A_train, train_Y, layer_dims, 10000, 0.3, dev_X, dev_Y,parameters)
     print_train_cost(history,title="정규화 없음 학습률 0.3: ")
 
-    train_cost_function_plot(history,title='UnNormalized lr=0.003')
+    train_cost_function_plot(history,title='UnNormalized lr=0.3')
 
 
     parameters=initialize_parameters_deep(layer_dims)
     parameters,history=L_layer_model(A_train, train_Y, layer_dims, 10000, 0.003, dev_X, dev_Y,parameters)
     print_train_cost(history,title="정규화 없음 학습률 0.003: ")
     
-    train_cost_function_plot(history,title='UnNormalized lr=0.3')
+    train_cost_function_plot(history,title='UnNormalized lr=0.003')
 
 
 
@@ -838,7 +844,7 @@ def main():
     error= debug_nofix_dropout_gradient_checks_test(X,Y,0.86)
     print("고정 안 된 dropout 기울기 검증",error)
 
-    error=L2_gradient_checks_test(train_X,train_Y,0.07)
+    error=L2_gradient_checks_test(X,Y,0.07,layer_dims)
     print("L2_기울기 오차: ", error)
 
 
