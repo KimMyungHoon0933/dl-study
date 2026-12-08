@@ -333,11 +333,50 @@ J(θ) = θ · x 일 때 기울기 검증은 해석적으로 다음과 같다.
 
 ## 6. 막혔던 점 
 
-원인 
+- **증상** 
 
-기울기 체크 과정에서 값이 매우커지는 문제가 발생하였다.
+L2 기울기 체크 과정에서 값이 큰 문제가 발생하였다.
 
-> 정규화 비용값 테스트:  3897.0245720644034
+> L2_기울기 오차:  0.009775778737827784 
+
+- **원인**
+
+역전파 과정에서 dW를 계산할 때 $\frac{\lambda}{m}W^{[l]}$ 항을 곱하여서 생긴 문제임을 
+확인하였다 
+
+코드 
+```
+def L2_linear_backward(dZ, cache,W,lambd):
+    #dZ= (n^[l],m)
+    m=dZ.shape[1]
+    dW_original= (dZ @ cache["A_prev"].T) /dZ.shape[1]
+    dW=dW_original * ((lambd / m) * W) << 버그 부분
+    db = np.sum(dZ,axis=1 ,keepdims= True)/dZ.shape[1]
+    dA_prev= cache["W"].T @dZ
+    return dA_prev,dW,db  #dA_prev= (n^[l],m) dW=(n^[l],n^[l-1]) db=(n^[l],1)mbd / m) * W 
+
+```
+
+- **해결**
+
+이를 더하는 항으로 바꾸어 해결하였다.
+
+코드
+
+```
+def L2_linear_backward(dZ, cache,W,lambd):
+    #dZ= (n^[l],m)
+    m=dZ.shape[1]
+    dW_original= (dZ @ cache["A_prev"].T) /dZ.shape[1]
+    dW=dW_original + ((lambd / m) * W)
+    db = np.sum(dZ,axis=1 ,keepdims= True)/dZ.shape[1]
+    dA_prev= cache["W"].T @dZ
+    return dA_prev,dW,db  #dA_prev= (n^[l],m) dW=(n^[l],n^[l-1]) db=(n^[l],1)
+
+```
+
+결과 
+> L2_기울기 오차:  3.45128531187505e-11
 
 
 ## 7. 모르는 점 

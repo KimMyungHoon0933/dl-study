@@ -711,7 +711,7 @@ def main():
     print("정규화 비용값 테스트: ", J)
 
     #L2 정규화 역전파 테스트 
-    error=L2_gradient_checks_test(train_X,train_Y,0.07)
+    error=L2_gradient_checks_test(train_X,train_Y,0.7)
     print("L2_기울기 오차: ", error)
 
     #람다 값 찾기 
