@@ -844,7 +844,7 @@ def main():
     error= debug_nofix_dropout_gradient_checks_test(X,Y,0.86)
     print("고정 안 된 dropout 기울기 검증",error)
 
-    error=L2_gradient_checks_test(X,Y,0.07,layer_dims)
+    error=L2_gradient_checks_test(X,Y,0.7,layer_dims)
     print("L2_기울기 오차: ", error)
 
 
