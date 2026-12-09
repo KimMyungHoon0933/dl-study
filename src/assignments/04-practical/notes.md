@@ -56,6 +56,25 @@ course 2 week 1 강의 내용을 기반으로 가중치 초기화, 모델 정규
 
 ## 3. 정규화 
 
+### 3.1 데이터셋 
+
+**train dataset**
+
+![Alt text](../../../images/05-practical/05-train_data.png)
+
+
+**dev dataset**
+
+![Alt text](../../../images/05-practical/05-dev_data.png)
+
+**test dataset**
+
+![Alt text](../../../images/05-practical/05-test_data.png)
+
+
+
+
+
 ### 3.1 L2-regularazation  결과표
 
 | λ | 학습 정확도 | dev 정확도 | W 크기 |
@@ -183,7 +202,7 @@ test 데이터를 형성하여 학습 되지 않은 데이터에서 온전한 �
 **최종 모델들의 dev 정확도와 시험 정확도를 비교**
 
 정규화 하지 않은 모델의 dev 및 시험 정확도는 79.9%, 82.7%로 dev 정확도가 낮다 <br>
-정규화된 모델들d에서도 L2 85.4%, 86.9% 정확도와 dropout 85.4%,88.2% 정확도로 마찬가지로 dev 정확도가 낮은 것을 확인할 수 있다.
+정규화된 모델들에서도 L2 85.4%, 86.9% 정확도와 dropout 85.4%,88.2% 정확도로 마찬가지로 dev 정확도가 낮은 것을 확인할 수 있다.
 
 이것은 dev 데이터셋이 학습된 모델에서 더 구분하기 어렵게 샘플링 되었음을 보여준다.<br>
 따라서 정규화 모델이 dev에 최적화 되어서 시험 정확도와의 차이가 나는 것이 아닌 <br>

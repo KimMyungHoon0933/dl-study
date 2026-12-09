@@ -703,6 +703,11 @@ def main():
     dev_X,   dev_Y   = make_field(1000, 1)
     test_X,  test_Y  = make_field(1000, 2)
 
+    print(train_X.shape)
+    plt_data_show(train_X,train_Y,title="train")
+    plt_data_show(dev_X,dev_Y,title="dev")
+    plt_data_show(test_X,test_Y,title="test")
+
     #비용함수 테스트
     layer_dims=[2, 16, 16, 1]
     parameters=initialize_parameters_deep(layer_dims)
