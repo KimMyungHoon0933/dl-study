@@ -163,8 +163,35 @@
 
 ## 6. 막혔던 점 
 
+- **증상**
 
+RMSprop를 구현하는 과정에서 0으로 나누어지는 문제가 있었다 
+
+
+> optimization\optimization.py:303: RuntimeWarning: divide by zero encountered in divide <br>
+> parameters[f"W{i}"]=  (parameters[f"W{i}"] - learning_rate * grads[f"dW{i}"]) / np.sqrt(s_w)+epsilon
+
+- **원인**
+
+이는 다음 코드에서 앱실론이 더해진 후 나누지 않고 먼저 나누어서 오류가 발생하였다.
+
+```
+parameters[f"W{i}"] = (parameters[f"W{i}"] - learning_rate * grads[f"dW{i}"]) / np.sqrt(s_w) + epsilon
+
+parameters[f"b{i}"] = (parameters[f"b{i}"] - learning_rate * grads[f"db{i}"]) / np.sqrt(s_b) + epsilon
+```
+
+- **해결**
+
+따라서 괄호로 연산 순서를 조절하여 해결하였다.
+
+```
+        parameters[f"W{i}"]=  (parameters[f"W{i}"] - learning_rate * grads[f"dW{i}"]) / (np.sqrt(s_w)+epsilon)
+        parameters[f"b{i}"]=  (parameters[f"b{i}"] - learning_rate * grads[f"db{i}"]) / (np.sqrt(s_b)+epsilon)
+
+```
 
 ## 7. 모르는 개념
 
 
+없음
