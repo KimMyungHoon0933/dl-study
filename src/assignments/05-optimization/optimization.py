@@ -172,8 +172,6 @@ def history_to_mini_print(history,title=None):
 
 def mini_batch_time_plot(history_300, history_64, history_1):
 
-    plt.figure(figsize=(8,5))
-
     plt.plot(history_300["epoch_time"],
              history_300["cost_list"],
              label="Mini-batch size = 300")
@@ -197,8 +195,6 @@ def mini_batch_time_plot(history_300, history_64, history_1):
 def mini_batch_update_cost_plot(history_300, history_64):
 
     updates = np.arange(1, 201)
-
-    plt.figure(figsize=(8,5))
 
     plt.plot(updates,
              history_300["mini_batch_cost_list"],
@@ -281,7 +277,6 @@ def v_init(parameters):
 
 
 def plot_weight_average(days,theta,v_05,v_09,v_098,v_098_corr):
-    plt.figure(figsize=(8, 5))
 
     plt.scatter(days, theta, s=10, color="gray", alpha=0.4, label="theta")
 
@@ -754,8 +749,6 @@ def plot_last_epochs(history1, history2, n=1000):
 
     total = len(history1["cost_list"])
     epochs = np.arange(total + 1)[1:][-n:]
-
-    plt.figure(figsize=(7, 5))
 
     plt.plot(epochs, history1["cost_list"][-n:], label="No Decay")
     plt.plot(epochs, history2["cost_list"][-n:], label="Step Decay")
