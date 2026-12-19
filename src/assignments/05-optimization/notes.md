@@ -186,8 +186,8 @@ parameters[f"b{i}"] = (parameters[f"b{i}"] - learning_rate * grads[f"db{i}"]) / 
 따라서 괄호로 연산 순서를 조절하여 해결하였다.
 
 ```
-        parameters[f"W{i}"]=  (parameters[f"W{i}"] - learning_rate * grads[f"dW{i}"]) / (np.sqrt(s_w)+epsilon)
-        parameters[f"b{i}"]=  (parameters[f"b{i}"] - learning_rate * grads[f"db{i}"]) / (np.sqrt(s_b)+epsilon)
+parameters[f"W{i}"]=  (parameters[f"W{i}"] - learning_rate * grads[f"dW{i}"]) / (np.sqrt(s_w)+epsilon)
+parameters[f"b{i}"]=  (parameters[f"b{i}"] - learning_rate * grads[f"db{i}"]) / (np.sqrt(s_b)+epsilon)
 
 ```
 
