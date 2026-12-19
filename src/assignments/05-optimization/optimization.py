@@ -210,7 +210,7 @@ def mini_batch_update_cost_plot(history_300, history_64):
 
     plt.xlabel("Number of Updates")
     plt.ylabel("Mini-batch Cost")
-    plt.title("Mini-batch Cost vs Number of Updates")
+
 
     plt.legend()
     plt.grid(True)
@@ -565,20 +565,20 @@ def history_to_print_4_3_data(history,title=None):
 
 
     if title == None:
-        print("500회 훈련 비용: ", history["cost_list"][999])
+        print("500회 훈련 비용: ", history["cost_list"][499])
         print("최종 훈련 비용: ", history["cost_list"][-1])
         print("훈련 정확도: ", history["train_accuracy"][-1])
-        print("마지막 1,000 epoch 비용의 최솟값: ", min(history["train_accuracy"][-1000:]))
-        print("마지막 1,000 epoch 비용의 최솟값: ", max(history["train_accuracy"][-1000:]))
+        print("마지막 1,000 epoch 비용의 최솟값: ", min(history["cost_list"][-1000:]))
+        print("마지막 1,000 epoch 비용의 최솟값: ", max(history["cost_list"][-1000:]))
         print("\n")
 
 
     if title != None:
-        print(title,"500회 훈련 비용: ", history["cost_list"][999])
+        print(title,"500회 훈련 비용: ", history["cost_list"][499])
         print(title,"최종 훈련 비용: ", history["cost_list"][-1])
         print(title,"훈련 정확도: ", history["train_accuracy"][-1])
-        print(title,"마지막 1,000 epoch 비용의 최솟값: ", min(history["train_accuracy"][-1000:]))
-        print(title,"마지막 1,000 epoch 비용의 최솟값: ", max(history["train_accuracy"][-1000:]))
+        print(title,"마지막 1,000 epoch 비용의 최솟값: ", min(history["cost_list"][-1000:]))
+        print(title,"마지막 1,000 epoch 비용의 최솟값: ", max(history["cost_list"][-1000:]))
         print("\n")
 
     return ""
@@ -796,7 +796,7 @@ def main():
         parameters_1,history_1=mini_batch_L_layer_model(train_X,train_Y,layer_dims,1000,0.01,dev_X,dev_Y,1)
         history_to_mini_print(history_1,title="mini-batch 1: ")
 
-        parameters_300_equ,history_300_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,65000,0.01,dev_X,dev_Y,300)
+        parameters_300_equ,history_300_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,60000,0.01,dev_X,dev_Y,300)
         history_to_mini_print(history_300_equ,title="mini-batch 300 동일시간: ")
 
         parameters_64_equ,history_64_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,30000,0.01,dev_X,dev_Y,64)
@@ -809,7 +809,7 @@ def main():
         mini_batch_update_cost_plot(history_300, history_64)
         plt.show()
     
-    #mini_batch_experiment()
+    mini_batch_experiment()
 
     # 가중 평균
     def weighted_average_experiment():
@@ -820,7 +820,7 @@ def main():
 
         average_to_print(true,title="true")
 
-        average_to_print(true,title="theta")
+        average_to_print(theta,title="theta")
 
         v_05=weighted_average(theta,0.5)
         average_to_print(v_05,title="beta=0.5")
@@ -836,7 +836,7 @@ def main():
         plot_weight_average(days,theta,v_05,v_09,v_098,v_corr)
         plt.show()
     
-    #weighted_average_experiment()
+    weighted_average_experiment()
 
     def optimize_experiment():
         parameters_lr_00007,history_00007=mini_batch_L_layer_model(train_X,train_Y,layer_dims,5000,0.0007,dev_X,dev_Y,64)
@@ -926,8 +926,8 @@ def main():
         plt.yscale("log")
         plt.show()
     
-#    optimize_experiment()
-#    optimize_regular_experiment()
+    optimize_experiment()
+    optimize_regular_experiment()
 
     def lr_decay_experimemt():
         np.random.seed(3)
