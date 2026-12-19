@@ -810,7 +810,7 @@ def main():
         mini_batch_update_cost_plot(history_300, history_64)
         plt.show()
     
-    mini_batch_experiment()
+#    mini_batch_experiment()
 
     # 가중 평균
     def weighted_average_experiment():
@@ -837,7 +837,7 @@ def main():
         plot_weight_average(days,theta,v_05,v_09,v_098,v_corr)
         plt.show()
     
-    weighted_average_experiment()
+#    weighted_average_experiment()
 
     def optimize_experiment():
         parameters_lr_00007,history_00007=mini_batch_L_layer_model(train_X,train_Y,layer_dims,5000,0.0007,dev_X,dev_Y,64)
@@ -927,8 +927,8 @@ def main():
         plt.yscale("log")
         plt.show()
     
-    optimize_experiment()
-    optimize_regular_experiment()
+#    optimize_experiment()
+#    optimize_regular_experiment()
 
     def lr_decay_experimemt():
         np.random.seed(3)
