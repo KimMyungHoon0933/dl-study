@@ -104,19 +104,23 @@ def mini_batch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_ra
     update_count=0
     total_start=time.perf_counter()
     for epoch in range(epoch_num_iterations):
+        
+        epoch_loss_sum=0
         start = time.perf_counter()
         seed = 10 + (epoch + 1)
         X_mini,Y_mini=random_mini_batches(X,Y,mini_batch_size,seed)
         count=len(X_mini)
+
         #미니 배치
         for i in range(count):
 
-
             AL,ZL,caches=L_model_forward(X_mini[i], parameters)
-
             grads=L_model_backward(ZL, Y_mini[i], caches)
-            if update_count < 200: 
-                mini_batch_cost = compute_cost(ZL, Y_mini[i])
+
+            mini_batch_cost = compute_cost(ZL, Y_mini[i])
+            epoch_loss_sum += mini_batch_cost * X_mini[i].shape[1]
+
+            if update_count <200:
                 history["mini_batch_cost_list"].append(mini_batch_cost)
 
             parameters=update_parameters(parameters,grads,learning_rate)
@@ -125,16 +129,13 @@ def mini_batch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_ra
 
         
         #비용 계산 
-        AL,ZL,caches_cost_train=L_model_forward(X, parameters)
-        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        append_cost_function = epoch_loss_sum / X.shape[1]
 
-        append_cost_function=compute_cost(caches_cost_train[f"{L-1}"]["Z"], Y)
-        test_cost_function=compute_cost(caches_cost_test[f"{L-1}"]["Z"], Y_test)
+        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        test_cost_function=compute_cost(ZL, Y_test)
 
         history["cost_list"].append(append_cost_function)
-        history["test_cost_list"].append(
-                test_cost_function
-            )
+        history["test_cost_list"].append(test_cost_function)
 
 
         predict_train = predict(parameters, X)
@@ -324,13 +325,14 @@ def mini_batch_momentum_L_layer_model(X, Y, layer_dims, epoch_num_iterations, le
     }
     _, ZL_initial, _ = L_model_forward(X, parameters)
     history["initial_train_cost"] = compute_cost(ZL_initial, Y)
- 
     epoch=0
-
+    epoch_t_list=[]
+    epoch_loss_sum=0
     start = time.perf_counter()
     update_count=0
     v_list=v_init(parameters)
     for epoch in range(epoch_num_iterations):
+        epoch_loss_sum=0
         seed = 10 + (epoch + 1)
         X_mini,Y_mini=random_mini_batches(X,Y,mini_batch_size,seed)
         count=len(X_mini)
@@ -340,25 +342,23 @@ def mini_batch_momentum_L_layer_model(X, Y, layer_dims, epoch_num_iterations, le
 
 
             AL,ZL,caches=L_model_forward(X_mini[i], parameters)
-
             grads=L_model_backward(ZL, Y_mini[i], caches)
 
-            update_count+=1
+            mini_batch_cost = compute_cost(ZL, Y_mini[i])
+            epoch_loss_sum += mini_batch_cost * X_mini[i].shape[1]
 
+            update_count+=1
             parameters,v_list=update_momentum_parameters(parameters,grads,learning_rate,beta,v_list)
 
         
         #비용 계산 
-        AL,ZL,caches_cost_train=L_model_forward(X, parameters)
-        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        append_cost_function = epoch_loss_sum / X.shape[1]
 
-        append_cost_function=compute_cost(caches_cost_train[f"{L-1}"]["Z"], Y)
-        test_cost_function=compute_cost(caches_cost_test[f"{L-1}"]["Z"], Y_test)
+        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        test_cost_function=compute_cost(ZL, Y_test)
 
         history["cost_list"].append(append_cost_function)
-        history["test_cost_list"].append(
-                test_cost_function
-            )
+        history["test_cost_list"].append(test_cost_function)
 
 
         predict_train = predict(parameters, X)
@@ -404,12 +404,14 @@ def mini_batch_RMSprop_L_layer_model(X, Y, layer_dims, epoch_num_iterations, lea
     _, ZL_initial, _ = L_model_forward(X, parameters)
     history["initial_train_cost"] = compute_cost(ZL_initial, Y)
     epoch=0
-
+    epoch_t_list=[]
+    epoch_loss_sum=0
     start = time.perf_counter()
     update_count=0
     s_list=v_init(parameters)
     for epoch in range(epoch_num_iterations):
 
+        epoch_loss_sum=0
         seed = 10 + (epoch + 1)
         X_mini,Y_mini=random_mini_batches(X,Y,mini_batch_size,seed)
         count=len(X_mini)
@@ -417,11 +419,11 @@ def mini_batch_RMSprop_L_layer_model(X, Y, layer_dims, epoch_num_iterations, lea
         #미니 배치
         for i in range(count):
 
-
             AL,ZL,caches=L_model_forward(X_mini[i], parameters)
-
             grads=L_model_backward(ZL, Y_mini[i], caches)
 
+            mini_batch_cost = compute_cost(ZL, Y_mini[i])
+            epoch_loss_sum += mini_batch_cost * X_mini[i].shape[1]
             update_count+=1
 
             parameters,s_list=update_RMSprop_parameters(parameters,grads,learning_rate,beta,epsilon,s_list)
@@ -429,17 +431,13 @@ def mini_batch_RMSprop_L_layer_model(X, Y, layer_dims, epoch_num_iterations, lea
 
         
         #비용 계산 
-        AL,ZL,caches_cost_train=L_model_forward(X, parameters)
-        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        append_cost_function = epoch_loss_sum / X.shape[1]
 
-        append_cost_function=compute_cost(caches_cost_train[f"{L-1}"]["Z"], Y)
-        test_cost_function=compute_cost(caches_cost_test[f"{L-1}"]["Z"], Y_test)
+        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        test_cost_function=compute_cost(ZL, Y_test)
 
         history["cost_list"].append(append_cost_function)
-        history["test_cost_list"].append(
-                test_cost_function
-            )
-
+        history["test_cost_list"].append(test_cost_function)
 
         predict_train = predict(parameters, X)
         predict_test = predict(parameters, X_test)
@@ -486,13 +484,18 @@ def mini_batch_adam_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learni
     }
     _, ZL_initial, _ = L_model_forward(X, parameters)
     history["initial_train_cost"] = compute_cost(ZL_initial, Y)
+    
     epoch=0
+    epoch_t_list=[]
+    epoch_loss_sum=0
+
     start = time.perf_counter()
     update_count=0
     v_list=v_init(parameters)
     s_list=v_init(parameters)
     for epoch in range(epoch_num_iterations):
 
+        epoch_loss_sum=0
         seed = 10 + (epoch + 1)
         X_mini,Y_mini=random_mini_batches(X,Y,mini_batch_size,seed)
         count=len(X_mini)
@@ -502,21 +505,22 @@ def mini_batch_adam_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learni
             AL,ZL,caches=L_model_forward(X_mini[i], parameters)
             grads=L_model_backward(ZL, Y_mini[i], caches)
             update_count+=1
+
+            mini_batch_cost = compute_cost(ZL, Y_mini[i])
+            epoch_loss_sum += mini_batch_cost * X_mini[i].shape[1]
+
             parameters,v_list,s_list=update_adam_parameters(parameters,grads,learning_rate,beta,epsilon,learning_rate,v_list,s_list,update_count)
 
 
 
         #비용 계산 
-        AL,ZL,caches_cost_train=L_model_forward(X, parameters)
-        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        append_cost_function = epoch_loss_sum / X.shape[1]
 
-        append_cost_function=compute_cost(caches_cost_train[f"{L-1}"]["Z"], Y)
-        test_cost_function=compute_cost(caches_cost_test[f"{L-1}"]["Z"], Y_test)
+        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        test_cost_function=compute_cost(ZL, Y_test)
 
         history["cost_list"].append(append_cost_function)
-        history["test_cost_list"].append(
-                test_cost_function
-            )
+        history["test_cost_list"].append(test_cost_function)
 
 
         predict_train = predict(parameters, X)
@@ -606,10 +610,13 @@ def mini_batch_decay_epoch_L_layer_model(X, Y, layer_dims, epoch_num_iterations,
     _, ZL_initial, _ = L_model_forward(X, parameters)
     history["initial_train_cost"] = compute_cost(ZL_initial, Y)
     epoch=0
+    epoch_t_list=[]
+    epoch_loss_sum=0
     seed=11
     lr_0=learning_rate
     for epoch in range(epoch_num_iterations):
 
+        epoch_loss_sum=0
         seed = 10 + (epoch + 1)
         X_mini,Y_mini=random_mini_batches(X,Y,mini_batch_size,seed)
         count=len(X_mini)
@@ -619,8 +626,10 @@ def mini_batch_decay_epoch_L_layer_model(X, Y, layer_dims, epoch_num_iterations,
 
 
             AL,ZL,caches=L_model_forward(X_mini[i], parameters)
-
             grads=L_model_backward(ZL, Y_mini[i], caches)
+
+            mini_batch_cost = compute_cost(ZL, Y_mini[i])
+            epoch_loss_sum += mini_batch_cost * X_mini[i].shape[1]
 
             parameters=update_parameters(parameters,grads,learning_rate)
 
@@ -629,16 +638,13 @@ def mini_batch_decay_epoch_L_layer_model(X, Y, layer_dims, epoch_num_iterations,
         learning_rate=learning_rate_decay_epoch(lr_0,epoch,decay_rate)
         
         #비용 계산 
-        AL,ZL,caches_cost_train=L_model_forward(X, parameters)
-        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        append_cost_function = epoch_loss_sum / X.shape[1]
 
-        append_cost_function=compute_cost(caches_cost_train[f"{L-1}"]["Z"], Y)
-        test_cost_function=compute_cost(caches_cost_test[f"{L-1}"]["Z"], Y_test)
+        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        test_cost_function=compute_cost(ZL, Y_test)
 
         history["cost_list"].append(append_cost_function)
-        history["test_cost_list"].append(
-                test_cost_function
-            )
+        history["test_cost_list"].append(test_cost_function)
 
 
         predict_train = predict(parameters, X)
@@ -678,10 +684,13 @@ def mini_batch_decay_epoch_fl_L_layer_model(X, Y, layer_dims, epoch_num_iteratio
     _, ZL_initial, _ = L_model_forward(X, parameters)
     history["initial_train_cost"] = compute_cost(ZL_initial, Y)
     epoch=0
+    epoch_t_list=[]
+    epoch_loss_sum=0
 
     lr_0=learning_rate
     for epoch in range(epoch_num_iterations):
 
+        epoch_loss_sum=0
         seed = 10 + (epoch + 1)
         X_mini,Y_mini=random_mini_batches(X,Y,mini_batch_size,seed)
         count=len(X_mini)
@@ -691,8 +700,10 @@ def mini_batch_decay_epoch_fl_L_layer_model(X, Y, layer_dims, epoch_num_iteratio
 
 
             AL,ZL,caches=L_model_forward(X_mini[i], parameters)
-
             grads=L_model_backward(ZL, Y_mini[i], caches)
+
+            mini_batch_cost = compute_cost(ZL, Y_mini[i])
+            epoch_loss_sum += mini_batch_cost * X_mini[i].shape[1]
 
             parameters=update_parameters(parameters,grads,learning_rate)
 
@@ -701,16 +712,13 @@ def mini_batch_decay_epoch_fl_L_layer_model(X, Y, layer_dims, epoch_num_iteratio
         learning_rate=learning_rate_decay_epoch_fl(lr_0,epoch,decay_rate)
         
         #비용 계산 
-        AL,ZL,caches_cost_train=L_model_forward(X, parameters)
-        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        append_cost_function = epoch_loss_sum / X.shape[1]
 
-        append_cost_function=compute_cost(caches_cost_train[f"{L-1}"]["Z"], Y)
-        test_cost_function=compute_cost(caches_cost_test[f"{L-1}"]["Z"], Y_test)
+        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        test_cost_function=compute_cost(ZL, Y_test)
 
         history["cost_list"].append(append_cost_function)
-        history["test_cost_list"].append(
-                test_cost_function
-            )
+        history["test_cost_list"].append(test_cost_function)
 
 
         predict_train = predict(parameters, X)
