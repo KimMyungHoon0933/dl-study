@@ -188,7 +188,6 @@ parameters[f"b{i}"] = (parameters[f"b{i}"] - learning_rate * grads[f"db{i}"]) / 
 ```
 parameters[f"W{i}"]=  (parameters[f"W{i}"] - learning_rate * grads[f"dW{i}"]) / (np.sqrt(s_w)+epsilon)
 parameters[f"b{i}"]=  (parameters[f"b{i}"] - learning_rate * grads[f"db{i}"]) / (np.sqrt(s_b)+epsilon)
-
 ```
 
 ## 7. 모르는 개념
