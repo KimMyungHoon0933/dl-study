@@ -509,8 +509,11 @@ def mini_batch_adam_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learni
             mini_batch_cost = compute_cost(ZL, Y_mini[i])
             epoch_loss_sum += mini_batch_cost * X_mini[i].shape[1]
 
-            parameters,v_list,s_list=update_adam_parameters(parameters,grads,learning_rate,beta,epsilon,learning_rate,v_list,s_list,update_count)
-
+            parameters,v_list,s_list=update_adam_parameters(
+                parameters,grads,learning_rate,
+                beta,beta_2,epsilon,
+                v_list,s_list,update_count
+            )
 
 
         #비용 계산 
@@ -635,7 +638,7 @@ def mini_batch_decay_epoch_L_layer_model(X, Y, layer_dims, epoch_num_iterations,
 
 
         #1 에포크 후 비용계산
-        learning_rate=learning_rate_decay_epoch(lr_0,epoch,decay_rate)
+        learning_rate=learning_rate_decay_epoch(lr_0,epoch+1,decay_rate)
         
         #비용 계산 
         append_cost_function = epoch_loss_sum / X.shape[1]
@@ -709,7 +712,7 @@ def mini_batch_decay_epoch_fl_L_layer_model(X, Y, layer_dims, epoch_num_iteratio
 
 
         #1 에포크 후 비용계산
-        learning_rate=learning_rate_decay_epoch_fl(lr_0,epoch,decay_rate)
+        learning_rate=learning_rate_decay_epoch_fl(lr_0,epoch+1,decay_rate)
         
         #비용 계산 
         append_cost_function = epoch_loss_sum / X.shape[1]
@@ -797,10 +800,10 @@ def main():
         parameters_1,history_1=mini_batch_L_layer_model(train_X,train_Y,layer_dims,1000,0.01,dev_X,dev_Y,1)
         history_to_mini_print(history_1,title="mini-batch 1: ")
 
-        parameters_300_equ,history_300_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,60000,0.01,dev_X,dev_Y,300)
+        parameters_300_equ,history_300_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,71000,0.01,dev_X,dev_Y,300)
         history_to_mini_print(history_300_equ,title="mini-batch 300 동일시간: ")
 
-        parameters_64_equ,history_64_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,30000,0.01,dev_X,dev_Y,64)
+        parameters_64_equ,history_64_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,35000,0.01,dev_X,dev_Y,64)
         history_to_mini_print(history_64_equ,title="mini-batch 64 동일시간: ")
 
 
@@ -810,7 +813,7 @@ def main():
         mini_batch_update_cost_plot(history_300, history_64)
         plt.show()
     
-#    mini_batch_experiment()
+    mini_batch_experiment()
 
     # 가중 평균
     def weighted_average_experiment():
@@ -837,7 +840,7 @@ def main():
         plot_weight_average(days,theta,v_05,v_09,v_098,v_corr)
         plt.show()
     
-#    weighted_average_experiment()
+    weighted_average_experiment()
 
     def optimize_experiment():
         parameters_lr_00007,history_00007=mini_batch_L_layer_model(train_X,train_Y,layer_dims,5000,0.0007,dev_X,dev_Y,64)
@@ -927,8 +930,8 @@ def main():
         plt.yscale("log")
         plt.show()
     
-#    optimize_experiment()
-#    optimize_regular_experiment()
+    optimize_experiment()
+    optimize_regular_experiment()
 
     def lr_decay_experimemt():
         np.random.seed(3)
@@ -939,7 +942,7 @@ def main():
         train_Y, dev_Y = train_Y.reshape(1, -1), dev_Y.reshape(1, -1)
 
 
-        parameters_lr,history_lr=mini_batch_L_layer_model(train_X,train_Y,layer_dims,5000,0.01,dev_X,dev_Y,64)
+        parameters_lr,history_lr=mini_batch_L_layer_model(train_X,train_Y,layer_dims,5000,0.1,dev_X,dev_Y,64)
         history_to_print_lr_decay(history_lr,title="gd: ") 
         train_cost_function_plot(history_lr,title='gd')
 
