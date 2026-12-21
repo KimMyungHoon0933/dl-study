@@ -49,6 +49,7 @@ def initialize_parameters_deep(layer_dims,seed=None,method="He"):
     return parameters # 
 
 def random_mini_batches(X, Y, mini_batch_size, seed):
+    # X=(n^[0],m) Y = (1,n)
     np.random.seed(seed)
     m=X.shape[1]
     count = int(m/mini_batch_size)
@@ -73,7 +74,8 @@ def random_mini_batches(X, Y, mini_batch_size, seed):
         X_mini_batch.append(X_shuffled)
         Y_mini_batch.append(Y_shuffled)
 
-    return X_mini_batch,Y_mini_batch
+    return X_mini_batch,Y_mini_batch # X_mini_batch =((n,mini_batch_size),(n,mini_batch_size), ... (n,mod) )
+
 
 
 #전체 모델 
@@ -244,6 +246,7 @@ def mini_batch_update_cost_plot(history_300, history_64):
 
     #가중 평균 
 def weighted_average(theta,beta,v_list=None):
+    # theta =(n^[l],n^[l-1])
     total_t= len(theta)
     if v_list is None:
         v_list=[]
@@ -255,13 +258,13 @@ def weighted_average(theta,beta,v_list=None):
     else: 
         v_list=(beta * v_list) + ((1-beta) *theta)
 
-    return np.array(v_list)
+    return np.array(v_list)# v=(n^[l],n^[l-1])
             
 
 
 
 def weighted_average_correction(theta,beta,v_list=None,t=None):
-
+    # theta =(n^[l],n^[l-1])
     total_t= len(theta)
     if v_list is None:
         v_list=[]
@@ -271,12 +274,12 @@ def weighted_average_correction(theta,beta,v_list=None,t=None):
             v=(beta * v) + ((1-beta) *theta[i])
             v_corr=v/(1-beta**t)
             v_list.append(v_corr)
-        return v_list
+        return v_list # v_corr=(n^[l],n^[l-1])
     else: 
         v_list=(beta * v_list) + ((1-beta) *theta)
         v_corr=v_list/(1-beta**t)
 
-        return np.array(v_list),v_corr
+        return np.array(v_list),v_corr # v_corr=(n^[l],n^[l-1])
 
 
 def average_to_print(v_list,title=None):
@@ -298,13 +301,14 @@ def average_to_print(v_list,title=None):
     return ""
 
 def v_init(parameters):
+    #W=[(n^[1],n^[0]),(n^[2],n^[1]),... (n^[L],n^[L-1])]
     L = len(parameters) // 2
     v_list={}
     for i in range(1, L+1):
         v_list[f"dW{i}"] = np.zeros_like(parameters[f"W{i}"])
         v_list[f"db{i}"] = np.zeros_like(parameters[f"b{i}"])
     
-    return v_list
+    return v_list # V=[(n^[1],n^[0]),(n^[2],n^[1]),... (n^[L],n^[L-1])]
 
 
 def plot_weight_average(days,theta,v_05,v_09,v_098,v_098_corr):
@@ -331,7 +335,8 @@ def update_momentum_parameters(parameters, grads, learning_rate,beta,v_list):
         parameters[f"W{i}"]=  parameters[f"W{i}"] - learning_rate * v_list[f"dW{i}"]
         parameters[f"b{i}"]=  parameters[f"b{i}"] - learning_rate * v_list[f"db{i}"]
 
-    return parameters,v_list #dW=(n^[l],n^[l-1]) db=(n^[l],1)
+    return parameters,v_list 
+    #W=[(n^[1],n^[0]),(n^[2],n^[1]),... (n^[L],n^[L-1])] ,v_list = [(n^[1],n^[0]),(n^[2],n^[1]),... (n^[L],n^[L-1])]
 
 
 #전체 모델 
@@ -411,7 +416,9 @@ def update_RMSprop_parameters(parameters, grads, learning_rate,beta_2,epsilon,s_
         parameters[f"W{i}"]=  (parameters[f"W{i}"] - learning_rate * (grads[f"dW{i}"]) / (np.sqrt(s_list[f"dW{i}"])+epsilon))
         parameters[f"b{i}"]=  (parameters[f"b{i}"] - learning_rate * (grads[f"db{i}"]) / (np.sqrt(s_list[f"db{i}"])+epsilon))
 
-    return parameters,s_list #dW=(n^[l],n^[l-1]) db=(n^[l],1)
+    return parameters,s_list     
+    #W=[(n^[1],n^[0]),(n^[2],n^[1]),... (n^[L],n^[L-1])] ,v_list = [(n^[1],n^[0]),(n^[2],n^[1]),... (n^[L],n^[L-1])]
+
 
 def mini_batch_RMSprop_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,beta,epsilon,parameters=None):
     #X=(n^[0],m) Y = (1,n)
@@ -492,7 +499,9 @@ def update_adam_parameters(parameters, grads,learning_rate,beta,beta_2,epsilon, 
         parameters[f"W{i}"]=  parameters[f"W{i}"] - learning_rate * ( v_c_w / (np.sqrt(s_c_w)+epsilon))
         parameters[f"b{i}"]=  parameters[f"b{i}"] - learning_rate *(  v_c_b / (np.sqrt(s_c_b)+epsilon))
 
-    return parameters,v_list,s_list #dW=(n^[l],n^[l-1]) db=(n^[l],1)
+    return parameters,v_list,s_list 
+    #W=[(n^[1],n^[0]),(n^[2],n^[1]),... (n^[L],n^[L-1])] ,v_list = [(n^[1],n^[0]),(n^[2],n^[1]),... (n^[L],n^[L-1])]
+
 
 def mini_batch_adam_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,beta,beta_2,epsilon,parameters=None):
     #X=(n^[0],m) Y = (1,n)
@@ -619,7 +628,7 @@ def learning_rate_decay_epoch(lr_0,epoch,decay_rate):
 
     lr=lr_0/(1+decay_rate*epoch)
 
-    return lr
+    return lr # lr=()
 
 
 def mini_batch_decay_epoch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,decay_rate,parameters=None):
@@ -694,7 +703,7 @@ def learning_rate_decay_epoch_fl(lr_0,epoch,decay_rate):
 
     lr=lr_0/(1+decay_rate*np.floor(epoch/1000))
 
-    return lr
+    return lr # lr=()
 
 def mini_batch_decay_epoch_fl_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,decay_rate,parameters=None):
     #X=(n^[0],m) Y = (1,n)

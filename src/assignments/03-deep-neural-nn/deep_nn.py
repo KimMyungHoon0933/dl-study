@@ -169,7 +169,7 @@ def update_parameters(parameters, grads, learning_rate):
         parameters[f"W{i}"]=  parameters[f"W{i}"] - learning_rate * grads[f"dW{i}"]
         parameters[f"b{i}"]=  parameters[f"b{i}"] - learning_rate * grads[f"db{i}"]
 
-    return parameters #dW=(n^[l],n^[l-1]) db=(n^[l],1)
+    return parameters #W=(n^[l],n^[l-1]) db=(n^[l],1)
 
 #예측
 def predict(parameters, X):
