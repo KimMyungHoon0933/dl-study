@@ -154,7 +154,7 @@
 
 ### 4.3 moons 데이터에 대한 결정 경계 비교
 
-<img src="../../../images/06-optimization/최적화%20알고리즘%20결정경계.png" width="650">
+<img src="../../../images/06-optimization/최적화%20알고리즘%20결정경계.png" width="800">
 
 <hr>
 
@@ -172,7 +172,7 @@
 
 ### 4.5 정규화에 따른 비용 곡선 그래프
 
-<img src="../../../images/06-optimization/입력%20정규화%20차이.png" width="1100">
+<img src="../../../images/06-optimization/입력%20정규화%20차이.png" width="650">
 
 <hr>
 
