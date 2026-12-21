@@ -17,9 +17,8 @@
 
 ### 2.2 동일 시간 학습 비용 비교
 
-<p align="center">
-  <img src="../../../images/06-optimization/걸린시간과학습비용.png">
-</p>
+
+<img src="../../../images/06-optimization/걸린시간과학습비용.png" width="650">
 
 <hr>
 
@@ -35,9 +34,8 @@
 
 ### 2.4 200 업데이트 동안 비용 곡선 
 
-<p align="center">
-  <img src="../../../images/06-optimization/200번 동안에 학습 비용.png">
-</p>
+<img src="../../../images/06-optimization/200번%20동안에%20학습%20비용" width="650">
+
 
 <hr>
 
@@ -94,9 +92,9 @@
 
 ### 3.2 결과 그래프
 
-<p align="center">
-  <img src="../../../images/06-optimization/기후 가중평균.png">
-</p>
+
+![Alt text](../../../images/06-optimization/기후%20가중평균.png)
+
 
 <hr>
 
@@ -149,9 +147,7 @@
 ### 4.2 moons 데이터 비용 곡선
 
 
-<p align="center">
-  <img src="../../../images/06-optimization/최적화 알고리즘 학습 곡선.png">
-</p>
+![Alt text](../../../images/06-optimization/최적화%20알고리즘%20학습%20곡선.png)
 
 <hr>
 
@@ -178,9 +174,9 @@
 
 ### 4.5 정규화에 따른 비용 곡선 그래프
 
-<p align="center">
-  <img src="../../../images/06-optimization/입력 정규화 차이.png">
-</p>
+
+![Alt text](../../../images/06-optimization/입력%20정규화%20차이.png)
+
 
 <hr>
 
@@ -281,19 +277,17 @@ W_t=W_{t-1}
 
 ### 5.2 전체 비용 곡선
 
-<p align="center">
-  <img src="../../../images/06-optimization/학습률 감쇠 곡선.png">
-</p>
+
+![Alt text](../../../images/06-optimization/학습률%20감쇠%20곡선.png)
+
 
 <hr>
 
 ### 5.3 마지막 epoch 비용 곡선 
 
 
+![Alt text](../../../images/06-optimization/마지막%201000번째%20학습률%20감쇠%20비교.png)
 
-<p align="center">
-  <img src="../../../images/06-optimization/마지막 1000번째 학습률 감쇠 비교.png">
-</p>
 
 <hr>
 
