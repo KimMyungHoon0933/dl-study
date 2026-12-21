@@ -17,8 +17,9 @@
 
 ### 2.2 동일 시간 학습 비용 비교
 
-![Alt text](../../../images/06-optimization/걸린시간과학습비용.png)
-
+<p align="center">
+  <img src="../../../images/06-optimization/걸린시간과학습비용.png">
+</p>
 
 <hr>
 
@@ -34,8 +35,9 @@
 
 ### 2.4 200 업데이트 동안 비용 곡선 
 
-![Alt text](../../../images/06-optimization/200번%20동안에%20학습%20비용.png)
-
+<p align="center">
+  <img src="../../../images/06-optimization/200번 동안에 학습 비용.png>
+</p>
 
 <hr>
 
