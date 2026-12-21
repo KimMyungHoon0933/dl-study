@@ -97,12 +97,14 @@ def mini_batch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_ra
         "epoch_time":[],
         "mini_batch_cost_list": [],
     }
+    total_start=time.time()
+
     _, ZL_initial, _ = L_model_forward(X, parameters)
     history["initial_train_cost"] = compute_cost(ZL_initial, Y)
     epoch=0
     epoch_t_list=[]
     update_count=0
-    total_start=time.time()
+
     for epoch in range(epoch_num_iterations):
 
         if time_limit != None:
@@ -110,7 +112,7 @@ def mini_batch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_ra
                     break
         
         epoch_loss_sum=0
-        start = time.perf_counter()
+        start = time.time()
         seed = 10 + (epoch + 1)
         X_mini,Y_mini=random_mini_batches(X,Y,mini_batch_size,seed)
         count=len(X_mini)
@@ -148,12 +150,12 @@ def mini_batch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_ra
         history["accuracy_iterations"].append(epoch + 1)
         history["train_accuracy"].append(np.mean(predict_train == Y))
         history["test_accuracy"].append(np.mean(predict_test == Y_test))
-        end = time.perf_counter()
+        end = time.time()
         history["epoch_time"].append(end-total_start)
 
     total_end=time.time()
     history["total_time"] = time.time() - total_start
-    history["total_epoch"] = epoch
+    history["total_epoch"] = len(history["cost_list"])
 
     print("학습 걸린 시간: " + str((total_end-total_start))+" s")
     print("총 업데이트 횟수: ",update_count)
@@ -828,10 +830,10 @@ def main():
         parameters_1,history_1=mini_batch_L_layer_model(train_X,train_Y,layer_dims,1000,0.01,dev_X,dev_Y,1)
         history_to_mini_print(history_1,title="mini-batch 1: ")
 
-        parameters_300_equ,history_300_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,71000,0.01,dev_X,dev_Y,300,time_limit=history_1["total_time"])
+        parameters_300_equ,history_300_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,99999,0.01,dev_X,dev_Y,300,time_limit=history_1["total_time"])
         history_to_mini_print_equal(history_300_equ,title="mini-batch 300 동일시간: ")
 
-        parameters_64_equ,history_64_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,35000,0.01,dev_X,dev_Y,64,time_limit=history_1["total_time"])
+        parameters_64_equ,history_64_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,99999,0.01,dev_X,dev_Y,64,time_limit=history_1["total_time"])
         history_to_mini_print_equal(history_64_equ,title="mini-batch 64 동일시간: ")
 
 
