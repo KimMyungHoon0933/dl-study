@@ -610,7 +610,7 @@ def history_to_print_4_3_data(history,title=None):
         print("최종 훈련 비용: ", history["cost_list"][-1])
         print("훈련 정확도: ", history["train_accuracy"][-1])
         print("마지막 1,000 epoch 비용의 최솟값: ", min(history["cost_list"][-1000:]))
-        print("마지막 1,000 epoch 비용의 최솟값: ", max(history["cost_list"][-1000:]))
+        print("마지막 1,000 epoch 비용의 최대값: ", max(history["cost_list"][-1000:]))
         print("\n")
 
 
@@ -619,7 +619,7 @@ def history_to_print_4_3_data(history,title=None):
         print(title,"최종 훈련 비용: ", history["cost_list"][-1])
         print(title,"훈련 정확도: ", history["train_accuracy"][-1])
         print(title,"마지막 1,000 epoch 비용의 최솟값: ", min(history["cost_list"][-1000:]))
-        print(title,"마지막 1,000 epoch 비용의 최솟값: ", max(history["cost_list"][-1000:]))
+        print(title,"마지막 1,000 epoch 비용의 최대값: ", max(history["cost_list"][-1000:]))
         print("\n")
 
     return ""
