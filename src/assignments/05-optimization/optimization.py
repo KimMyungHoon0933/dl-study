@@ -49,7 +49,7 @@ def initialize_parameters_deep(layer_dims,seed=None,method="He"):
     return parameters # 
 
 def random_mini_batches(X, Y, mini_batch_size, seed):
-    # X=(n^[0],m) Y = (1,n)
+    # X=(n^[0],m) Y = (1,m)
     np.random.seed(seed)
     m=X.shape[1]
     count = int(m/mini_batch_size)
@@ -80,7 +80,7 @@ def random_mini_batches(X, Y, mini_batch_size, seed):
 
 #전체 모델 
 def mini_batch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,parameters=None,time_limit=None):
-    #X=(n^[0],m) Y = (1,n)
+    #X=(n^[0],m) Y = (1,m)
     L=len(layer_dims)
     if parameters is None:
         parameters = initialize_parameters_deep(layer_dims)
@@ -341,7 +341,7 @@ def update_momentum_parameters(parameters, grads, learning_rate,beta,v_list):
 
 #전체 모델 
 def mini_batch_momentum_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,beta,parameters=None):
-    #X=(n^[0],m) Y = (1,n)
+    #X=(n^[0],m) Y = (1,m)
     L=len(layer_dims)
     if parameters is None:
         parameters = initialize_parameters_deep(layer_dims)
@@ -421,7 +421,7 @@ def update_RMSprop_parameters(parameters, grads, learning_rate,beta_2,epsilon,s_
 
 
 def mini_batch_RMSprop_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,beta,epsilon,parameters=None):
-    #X=(n^[0],m) Y = (1,n)
+    #X=(n^[0],m) Y = (1,m)
     L=len(layer_dims)
     if parameters is None:
         parameters = initialize_parameters_deep(layer_dims)
@@ -504,7 +504,7 @@ def update_adam_parameters(parameters, grads,learning_rate,beta,beta_2,epsilon, 
 
 
 def mini_batch_adam_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,beta,beta_2,epsilon,parameters=None):
-    #X=(n^[0],m) Y = (1,n)
+    #X=(n^[0],m) Y = (1,m)
     L=len(layer_dims)
     if parameters is None:
         parameters = initialize_parameters_deep(layer_dims)
@@ -632,7 +632,7 @@ def learning_rate_decay_epoch(lr_0,epoch,decay_rate):
 
 
 def mini_batch_decay_epoch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,decay_rate,parameters=None):
-    #X=(n^[0],m) Y = (1,n)
+    #X=(n^[0],m) Y = (1,m)
     L=len(layer_dims)
     if parameters is None:
         parameters = initialize_parameters_deep(layer_dims)
@@ -706,7 +706,7 @@ def learning_rate_decay_epoch_fl(lr_0,epoch,decay_rate):
     return lr # lr=()
 
 def mini_batch_decay_epoch_fl_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,decay_rate,parameters=None):
-    #X=(n^[0],m) Y = (1,n)
+    #X=(n^[0],m) Y = (1,m)
     L=len(layer_dims)
     if parameters is None:
         parameters = initialize_parameters_deep(layer_dims)
