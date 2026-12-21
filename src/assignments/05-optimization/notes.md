@@ -34,7 +34,7 @@
 
 ### 2.4 200 업데이트 동안 비용 곡선 
 
-<img src="../../../images/06-optimization/200번%20동안에%20학습%20비용" width="650">
+<img src="../../../images/06-optimization/200번 동안에 학습 비용.png" width="650">
 
 
 <hr>
