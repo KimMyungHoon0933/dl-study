@@ -172,9 +172,6 @@
 
 ### 4.5 정규화에 따른 비용 곡선 그래프
 
-
-![Alt text](../../../images/06-optimization/입력%20정규화%20차이.png)
-
 <img src="../../../images/06-optimization/입력%20정규화%20차이.png" width="650">
 
 <hr>
@@ -277,16 +274,14 @@ W_t=W_{t-1}
 ### 5.2 전체 비용 곡선
 
 
-![Alt text](../../../images/06-optimization/학습률%20감쇠%20곡선.png)
-
+<img src="../../../images/06-optimization/학습률%20감쇠%20곡선.png" width="650">
 
 <hr>
 
 ### 5.3 마지막 epoch 비용 곡선 
 
 
-![Alt text](../../../images/06-optimization/마지막%201000번째%20학습률%20감쇠%20비교.png)
-
+<img src="../../../images/06-optimization/마지막%201000번째%20학습률%20감쇠%20비교.png" width="650">
 
 <hr>
 
