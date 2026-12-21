@@ -77,7 +77,7 @@ def random_mini_batches(X, Y, mini_batch_size, seed):
 
 
 #전체 모델 
-def mini_batch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,parameters=None):
+def mini_batch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,parameters=None,time_limit=None):
     #X=(n^[0],m) Y = (1,n)
     L=len(layer_dims)
     if parameters is None:
@@ -95,15 +95,19 @@ def mini_batch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_ra
         "test_accuracy": [],
         "accuracy_iterations":[],
         "epoch_time":[],
-        "mini_batch_cost_list": []
+        "mini_batch_cost_list": [],
     }
     _, ZL_initial, _ = L_model_forward(X, parameters)
     history["initial_train_cost"] = compute_cost(ZL_initial, Y)
     epoch=0
     epoch_t_list=[]
     update_count=0
-    total_start=time.perf_counter()
+    total_start=time.time()
     for epoch in range(epoch_num_iterations):
+
+        if time_limit != None:
+            if time.time() - total_start >= time_limit:
+                    break
         
         epoch_loss_sum=0
         start = time.perf_counter()
@@ -147,7 +151,10 @@ def mini_batch_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_ra
         end = time.perf_counter()
         history["epoch_time"].append(end-total_start)
 
-    total_end=time.perf_counter()
+    total_end=time.time()
+    history["total_time"] = time.time() - total_start
+    history["total_epoch"] = epoch
+
     print("학습 걸린 시간: " + str((total_end-total_start))+" s")
     print("총 업데이트 횟수: ",update_count)
     return parameters, history
@@ -167,6 +174,27 @@ def history_to_mini_print(history,title=None):
         print(title,"최종 훈련 비용: ", history["cost_list"][-1])
         print(title,"훈련 정확도: ", history["train_accuracy"][-1])
         print(title,"dev 정확도: ",history["test_accuracy"][-1])
+        print("\n")
+
+    return ""
+
+
+def history_to_mini_print_equal(history,title=None):
+
+    if title == None:
+        print("최종 epoch 횟수", history["total_epoch"])
+        print("100회 훈련 비용: ", history["cost_list"][99])
+        print("최종 시험 정확도: ",history["test_cost_list"][-1])
+        print("훈련 정확도: ", history["train_accuracy"][-1])
+
+        print("\n")
+
+
+    if title != None:
+        print(title,"최종 epoch 횟수", history["total_epoch"])
+        print(title,"100회 훈련 비용: ", history["cost_list"][99])
+        print(title,"최종 훈련 비용: ", history["cost_list"][-1])
+        print(title,"훈련 정확도: ", history["train_accuracy"][-1])
         print("\n")
 
     return ""
@@ -800,11 +828,11 @@ def main():
         parameters_1,history_1=mini_batch_L_layer_model(train_X,train_Y,layer_dims,1000,0.01,dev_X,dev_Y,1)
         history_to_mini_print(history_1,title="mini-batch 1: ")
 
-        parameters_300_equ,history_300_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,71000,0.01,dev_X,dev_Y,300)
-        history_to_mini_print(history_300_equ,title="mini-batch 300 동일시간: ")
+        parameters_300_equ,history_300_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,71000,0.01,dev_X,dev_Y,300,time_limit=history_1["total_time"])
+        history_to_mini_print_equal(history_300_equ,title="mini-batch 300 동일시간: ")
 
-        parameters_64_equ,history_64_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,35000,0.01,dev_X,dev_Y,64)
-        history_to_mini_print(history_64_equ,title="mini-batch 64 동일시간: ")
+        parameters_64_equ,history_64_equ=mini_batch_L_layer_model(train_X,train_Y,layer_dims,35000,0.01,dev_X,dev_Y,64,time_limit=history_1["total_time"])
+        history_to_mini_print_equal(history_64_equ,title="mini-batch 64 동일시간: ")
 
 
         mini_batch_time_plot(history_300_equ,history_64_equ,history_1)
