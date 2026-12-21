@@ -172,7 +172,7 @@
 
 ### 4.5 정규화에 따른 비용 곡선 그래프
 
-<img src="../../../images/06-optimization/입력%20정규화%20차이.png" width="650">
+<img src="../../../images/06-optimization/입력%20정규화%20차이.png" width="1100">
 
 <hr>
 
