@@ -146,17 +146,15 @@
 
 ### 4.2 moons 데이터 비용 곡선
 
+<img src="../../../images/06-optimization/최적화%20알고리즘%20학습%20곡선.png" width="650">
 
-![Alt text](../../../images/06-optimization/최적화%20알고리즘%20학습%20곡선.png)
 
 <hr>
 
 
 ### 4.3 moons 데이터에 대한 결정 경계 비교
 
-
-![Alt text](../../../images/06-optimization/최적화%20알고리즘%20결정경계.png)
-
+<img src="../../../images/06-optimization/최적화%20알고리즘%20결정경계.png" width="650">
 
 <hr>
 
@@ -177,6 +175,7 @@
 
 ![Alt text](../../../images/06-optimization/입력%20정규화%20차이.png)
 
+<img src="../../../images/06-optimization/입력%20정규화%20차이.png" width="650">
 
 <hr>
 
