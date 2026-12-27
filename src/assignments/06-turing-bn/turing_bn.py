@@ -37,7 +37,7 @@ sys.path.insert(
 )
 from optimization import train_cost_function_plot, initialize_parameters_deep,random_mini_batches,weighted_average
 
-from optimization import mini_batch_adam_L_layer_model
+from optimization import mini_batch_adam_L_layer_model,train_cost_function_plot
 
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
@@ -395,6 +395,20 @@ def history_to_softmax_table(history,title):
     print(title,"dev 정확도: " , history["test_accuracy"][-1])
     print("\n\n")
     return ""
+
+
+def cost_function_plot(history,title):
+
+    horizontal = np.arange(1, len(history["cost_list"]) + 1)
+    plt.plot(horizontal, history["cost_list"], label=f"{title} train")
+    plt.plot(horizontal, history["test_cost_list"], label=f"{title} test")
+
+    plt.title(f"cost_function")
+    plt.xlabel("num_iterations")
+    plt.ylabel("cost")
+    plt.yscale("log")
+    plt.legend()
+
 #batch-norm
 
 def initialize_parameters_deep_batch_norm(layer_dims,seed=None,method="He"):
@@ -878,6 +892,82 @@ def evaluate_batch_norm(X, Y, parameters, batch_size):
 
 
 
+#하이퍼 파라미터 탐색
+
+from optimization import v_init, update_adam_parameters
+
+def mini_batch_multi_adam_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,beta,beta_2,epsilon,parameters=None):
+    # X=(n^[0],m) Y = (C,m)
+    L=len(layer_dims)
+    if parameters is None:
+        parameters = initialize_parameters_deep(layer_dims)
+    else:
+          parameters = {
+              key: value.copy()
+              for key, value in parameters.items()
+          }
+
+    history = {
+        "cost_list": [],
+        "test_cost_list": [],
+        "train_accuracy": [],
+        "test_accuracy": [],
+        "accuracy_iterations":[],
+    }
+    _, ZL_initial, _ = L_model_forward(X, parameters)
+    history["initial_train_cost"] = compute_cost_cross(ZL_initial, Y)
+
+    epoch=0
+    epoch_t_list=[]
+    epoch_loss_sum=0
+
+    start = time.perf_counter()
+    update_count=0
+    v_list=v_init(parameters)
+    s_list=v_init(parameters)
+    for epoch in range(epoch_num_iterations):
+
+        epoch_loss_sum=0
+        seed = 10 + (epoch + 1)
+        X_mini,Y_mini=random_mini_batches(X,Y,mini_batch_size,seed)
+        count=len(X_mini)
+
+        #미니 배치
+        for i in range(count):
+            AL,ZL,caches=L_model_forward(X_mini[i], parameters)
+            grads=L_model_backward_muticlass(ZL, Y_mini[i], caches)
+            update_count+=1
+
+            mini_batch_cost = compute_cost_cross(ZL, Y_mini[i])
+            epoch_loss_sum += mini_batch_cost * X_mini[i].shape[1]
+
+            parameters,v_list,s_list=update_adam_parameters(
+                parameters,grads,learning_rate,
+                beta,beta_2,epsilon,
+                v_list,s_list,update_count
+            )
+
+
+        #비용 계산
+        append_cost_function = epoch_loss_sum / X.shape[1]
+
+        AL,ZL,caches_cost_test=L_model_forward(X_test, parameters)
+        test_cost_function=compute_cost_cross(ZL, Y_test)
+
+        history["cost_list"].append(append_cost_function)
+        history["test_cost_list"].append(test_cost_function)
+
+
+        predict_train = predict_muti_class(parameters, X)
+        predict_test = predict_muti_class(parameters, X_test)
+
+        history["accuracy_iterations"].append(epoch + 1)
+        history["train_accuracy"].append(np.mean(predict_train == np.argmax(Y,axis=0)))
+        history["test_accuracy"].append(np.mean(predict_test == np.argmax(Y_test,axis=0)))
+
+    end = time.perf_counter()
+    return parameters, history
+
 def print_hi(bins,uniform_counts,log_counts):
     
     for i in range(len(bins)-1):  
@@ -915,6 +1005,22 @@ def hyperparameter_to_print(historys,title):
 
     return ""
 
+def grid_accuracy_to_print(historys_grid):
+
+    lr_list = [1e-4, 1e-3, 1e-2, 1e-1, 1.0]
+
+    for lr in lr_list:
+
+        accs = []
+
+        for history in historys_grid:
+
+            if history["lr"] == lr:
+                accs.append(history["test_accuracy"][-1])
+
+        print(f"lr: {lr}  | 최솟값 ~ 최대값: {min(accs)} ~ {max(accs)}")
+
+    return ""
 
 def get_top5_history(historys):
 
@@ -931,6 +1037,63 @@ def get_top5_history(historys):
         top5.append(historys[i])
 
     return top5
+
+def plot_hyperparameter(historys_grid, historys_rand):
+
+    grid_lr = [h["lr"] for h in historys_grid]
+    grid_acc = [h["test_accuracy"][-1] for h in historys_grid]
+
+    rand_lr = [h["lr"] for h in historys_rand]
+    rand_acc = [h["test_accuracy"][-1] for h in historys_rand]
+
+    plt.figure(figsize=(10, 6))
+
+    plt.scatter(grid_lr, grid_acc,
+                color="blue", marker="o", label="Grid", alpha=0.6)
+
+    plt.scatter(rand_lr, rand_acc,
+                color="red", marker="x", label="Random", alpha=0.8)
+
+    plt.xscale("log")
+
+    plt.xlabel("Learning Rate (α)")
+    plt.ylabel("Dev Accuracy")
+
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.show()
+
+def plot_hyperparameter_fine(historys_grid, historys_rand,historys_find):
+
+    grid_lr = [h["lr"] for h in historys_grid]
+    grid_acc = [h["test_accuracy"][-1] for h in historys_grid]
+
+    rand_lr = [h["lr"] for h in historys_rand]
+    rand_acc = [h["test_accuracy"][-1] for h in historys_rand]
+
+    find_lr = [h["lr"] for h in historys_find]
+    find_acc = [h["test_accuracy"][-1] for h in historys_find]    
+
+    plt.figure(figsize=(10, 6))
+
+    plt.scatter(grid_lr, grid_acc,
+                color="blue", marker="o", label="Grid", alpha=0.6)
+
+    plt.scatter(rand_lr, rand_acc,
+                color="red", marker="x", label="Random", alpha=0.8)
+
+    plt.scatter(find_lr, find_acc,
+                color="yellow", marker="x", label="find", alpha=0.8)
+
+
+    plt.xscale("log")
+
+    plt.xlabel("Learning Rate (α)")
+    plt.ylabel("Dev Accuracy")
+
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+
 
 def main():
     digits = load_digits()
@@ -1013,14 +1176,18 @@ def main():
 
         parameters,history=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64,parameters=parameters_zero)
         history_to_softmax_table(history,"[64,10] 초기화=0: ")
+        cost_function_plot(history, 'layer_dims=[64,10]')
+
 
         layer_dims=[64, 32,10]
 
         parameters,history=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64)
         history_to_softmax_table(history,"[64,32 10] 초기화=1: ")
+        cost_function_plot(history,'layer_dims=[64,32,10]')
+        plt.show()
 
-    experiment_softmax_valid()
-    experiment_softmax_table()
+    #experiment_softmax_valid()
+    #experiment_softmax_table()
 
     def experiment_batch_normlization():
 
@@ -1125,12 +1292,18 @@ def main():
         history_to_batch_norm_table(history_randn_001,"bn 없음 randn*0.01: ")
         history_to_batch_norm_table(history_randn_001_bn,"bn 있음 randn*0.01: ")
 
+        train_cost_function_plot(history_randn_001,title='bn x randn*0.01')
+        train_cost_function_plot(history_randn_001_bn,title='bn o randn*0.01')
+
         #He 학습
         parameters_He,history_He=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64)
         parameters_He_bn,history_He_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64)
 
         history_to_batch_norm_table(history_He,"bn 없음 He: ")
         history_to_batch_norm_table(history_He_bn,"bn 있음 He: ")
+
+        train_cost_function_plot(history_He,title='bn x He')
+        train_cost_function_plot(history_He_bn,title='bn o He')
 
         #파라미터 생성
         parameters_randn_10=initialize_parameters_deep(layer_dims,method="randn10")
@@ -1143,6 +1316,14 @@ def main():
         history_to_batch_norm_table(history_randn_10,"bn 없음 randn*10: ")
         history_to_batch_norm_table(history_randn_10_bn,"bn 있음 randn*10: ")
 
+        train_cost_function_plot(history_randn_10_bn,title='bn o randn*10')
+        plt.legend()
+        plt.xlabel("num_iterations")
+        plt.ylabel("cost")
+        plt.yscale("log")
+        plt.show()
+
+
         #학습률 테이블 생성
         parameters,history_lr_001=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,0.01,dev_X,dev_y,64)
         parameters,history_lr_1=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,1,dev_X,dev_y,64)
@@ -1150,11 +1331,33 @@ def main():
         history_to_batch_norm_table_lr(history_lr_001,"bn 없음 학습률=0.01: ")
         history_to_batch_norm_table_lr(history_lr_1,"bn 없음 학습률=1: ")
 
-        parameters,history_lr_001_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64)
+
+        parameters,history_lr_001_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,200,0.01,dev_X,dev_y,64)
         parameters,history_lr_1_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,200,1,dev_X,dev_y,64)
 
-        history_to_batch_norm_table_lr(history_lr_001_bn,"bn 있음 학습률=0.01: ")
+        history_to_batch_norm_table_lr(history_lr_001,"bn 있음 학습률=0.01: ")
         history_to_batch_norm_table_lr(history_lr_1_bn,"bn 있음 학습률=1: ")
+
+        train_cost_function_plot(history_lr_001,title='lr=0.01')
+        train_cost_function_plot(history_He,title='lr=0.1')
+        train_cost_function_plot(history_lr_1,title='lr=1')
+        plt.legend()
+        plt.title("gradient desent learning rate")
+        plt.xlabel("num_iterations")
+        plt.ylabel("cost")
+        plt.yscale("log")
+        plt.show()
+
+        train_cost_function_plot(history_lr_001_bn,title='lr=0.01')
+        train_cost_function_plot(history_He_bn,title='lr=0.1')
+        train_cost_function_plot(history_lr_1_bn,title='lr=1')
+        plt.legend()
+        plt.title("batch normalization learning rate")
+        plt.xlabel("num_iterations")
+        plt.ylabel("cost")
+        plt.yscale("log")
+        plt.show()
+
 
         dev_accuracy_360=evaluate_batch_norm(dev_X,dev_y,parameters_He_bn,360)
         print("dev 360개를 한 묶음으로 넣어 구한 통계 dev 정확도:" ,dev_accuracy_360)
@@ -1165,8 +1368,8 @@ def main():
         dev_accuracy_1=evaluate_batch_norm(dev_X,dev_y,parameters_He_bn,1)
         print("dev 1개를 넣어 구한 통계 dev 정확도:" ,dev_accuracy_1)
 
-    experiment_batch_normlization()
-    experiment_batch_normlization_table()
+    #experiment_batch_normlization()
+    #experiment_batch_normlization_table()
 
     def experiment_hyperparameter():
         layer_dims = [64, 32, 10]
@@ -1198,7 +1401,7 @@ def main():
 
         for lr, eps in grid:
 
-            _,history = mini_batch_adam_L_layer_model(
+            _,history = mini_batch_multi_adam_L_layer_model(
                 train_X, train_y, layer_dims,
                 50, lr,
                 dev_X, dev_y,
@@ -1212,7 +1415,7 @@ def main():
 
         for lr, eps in rand:
 
-            _,history = mini_batch_adam_L_layer_model(
+            _,history = mini_batch_multi_adam_L_layer_model(
                 train_X, train_y, layer_dims,
                 50, lr,
                 dev_X, dev_y,
@@ -1228,7 +1431,12 @@ def main():
         hyperparameter_to_print(historys_grid,"grid: ")
         hyperparameter_to_print(historys_rand,"rand: ")
 
+        plot_hyperparameter(historys_grid, historys_rand)
+        plt.show()
+
         best_historys=get_top5_history(historys_rand) 
+
+        grid_accuracy_to_print(historys_grid)
 
         lr_list = [history["lr"] for history in best_historys]
         lo =  np.min(lr_list)
@@ -1243,7 +1451,7 @@ def main():
 
         for lr, eps in fine:
 
-            _,history = mini_batch_adam_L_layer_model(
+            _,history = mini_batch_multi_adam_L_layer_model(
                 train_X, train_y, layer_dims,
                 50, lr,
                 dev_X, dev_y,
@@ -1257,6 +1465,15 @@ def main():
             historys_find.append(history)
         
         hyperparameter_to_print(historys_find,"find: ")
+        plot_hyperparameter_fine(historys_grid, historys_rand,historys_find)
+        plt.show()
+        parameters,history = mini_batch_multi_adam_L_layer_model(train_X, train_y, layer_dims,50,0.011996793940295387,dev_X, dev_y,64, 0.9, 0.999,1.0328861041058034e-05)
+        predict_test = predict_muti_class(parameters, test_X)
+        test_accuracy=np.mean(predict_test == np.argmax(test_y, axis=0))
+
+        print("최종 모델 학습 정확도: ", history["train_accuracy"][-1])
+        print("최종 모델 dev 정확도: ", history["test_accuracy"][-1])
+        print("최종 모델 test 정확도: ", test_accuracy)
 
     experiment_hyperparameter()
 
