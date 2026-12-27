@@ -1030,7 +1030,7 @@ def main():
 
         error=debug_batch_norm_gradient_checks_test(train_X,train_y)
 
-        print("batch-norm 기울기 오차: ", error)
+        print("배치 정규화 기울기 상대 오차: ", error)
 
         layer_dims = [64, 32, 32, 32, 32, 10]
 
@@ -1049,9 +1049,14 @@ def main():
         )
 
         # db 출력
-        for l in range(1, len(layer_dims)):
-            print(f"db{l} 최소 크기:", np.min(np.abs(grads[f"db{l}"]),axis=1,keepdims=True))       
+        for l in range(1, len(layer_dims) - 1):
+            max_abs_db = np.max(np.abs(grads[f"db{l}"]))
+            print(f"{l}층 |db| 최댓값: {max_abs_db:.6e}")  
+
+
+        # 크기 불변성 체크 
         
+        layer_dims=[64, 32, 32, 10]
         parameters = initialize_parameters_deep_batch_norm(layer_dims)
 
         AL, ZL, caches = L_model_forward_batch_norm(train_X, parameters)
@@ -1073,6 +1078,9 @@ def main():
             ZL_w1_10, train_y, caches_w1_10)
         dW1_after = np.linalg.norm(grads_w1_10["dW1"])
 
+        print("W1 비용 적용 전과 후 차이: ",cost_w1_10-cost_before)
+        print("dW1 크기 적용 전과 후 차이: ",dW1_after-dW1_before)
+
         parameters_w2_10= parameters.copy()
         parameters_w2_10["W2"] = parameters["W2"]*10
 
@@ -1085,6 +1093,8 @@ def main():
             ZL_w2_10, train_y, caches_w2_10)
         dW2_after = np.linalg.norm(grads_w2_10["dW2"])
 
+        print("W2 비용 적용 전과 후 차이: ",cost_w2_10-cost_before)
+        print("dW2 크기 적용 전과 후 차이: ",dW2_after-dW2_before)
 
         parameters_w3_10= parameters.copy()
         parameters_w3_10["W3"] = parameters["W3"]*10
@@ -1096,6 +1106,10 @@ def main():
         grads_w3_10 = L_model_backward_batch_norm(
             ZL_w3_10, train_y, caches_w3_10)
         dW3_after = np.linalg.norm(grads_w3_10["dW3"])
+
+        print("W3 비용 적용 전과 후 차이: ",cost_w3_10-cost_before)
+        print("dW3 크기 적용 전과 후 차이: ",dW3_after-dW3_before)
+
 
     def experiment_batch_normlization_table():
         layer_dims = [64, 32, 32, 32, 32, 10]
