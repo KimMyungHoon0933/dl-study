@@ -158,6 +158,12 @@ for l in range(1, len(layer_dims) - 1):
 
 ### 3.7 학습 곡선 비교 
 
+**일반 경사하강법**
+
+<img src="../../../images/07-turing-bn/배치 정규화 학습률 비교.png" width="650">
+
+**배치 정규화**
+
 <img src="../../../images/07-turing-bn/배치 정규화 학습률 비교.png" width="650">
 
 
