@@ -28,9 +28,9 @@
 코드
 
 ```
-        Z_no=np.array([[1000., 1, -1000], [999, 2, -1001], [0, 3, -999]])
-        A_no=softmax_no_max_minus(Z_no)
-        print("소프트맥스 함수 검증(정규화 x): ",np.sum(A_no,axis=0))
+    Z_no=np.array([[1000., 1, -1000], [999, 2, -1001], [0, 3, -999]])
+    A_no=softmax_no_max_minus(Z_no)
+    print("소프트맥스 함수 검증(정규화 x): ",np.sum(A_no,axis=0))
 ```
 
 실행 결과
@@ -44,13 +44,13 @@
 코드 
 
 ```
-        layer_dims = [64, 10]
+    layer_dims = [64, 10]
 
-        parameters_zero=initialize_parameters_deep(layer_dims,method="zero")
+    parameters_zero=initialize_parameters_deep(layer_dims,method="zero")
 
-        parameters,history=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,1000,0.01,dev_X,dev_y,300,parameters=parameters_zero)
+    parameters,history=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,1000,0.01,dev_X,dev_y,300,parameters=parameters_zero)
 
-        print("초기 비용: ", history["initial_train_cost"])
+    print("초기 비용: ", history["initial_train_cost"])
 ```
 
 실행결과 
