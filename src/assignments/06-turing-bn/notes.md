@@ -60,6 +60,14 @@
 <hr>
 
 ### 2.3 기울기 검증
+
+코드 
+
+```
+    error=debug_muticlass_gradient_checks_test(train_X,train_y)
+
+    print("다중 클래스 기울기 검증 상대 오차: ", error)
+```
  
 **실행 결과**
 
@@ -98,7 +106,14 @@
 
 ### 3.1 기울기 검증 
 
-실행결과 
+코드 
+```
+    error=debug_batch_norm_gradient_checks_test(train_X,train_y)
+
+    print("배치 정규화 기울기 상대 오차: ", error)
+```
+
+**실행결과** 
 
 > 배치 정규화 기울기 상대 오차:  1.3126179339149586e-10
 
