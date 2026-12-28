@@ -1400,7 +1400,7 @@ def main():
         print("lr=1 마지막 은닉층(A^[L-1]) 출력(샘플 3): ", A_last_lr_001[:, 2])
 
     #experiment_batch_normlization()
-    experiment_batch_normlization_table()
+    #experiment_batch_normlization_table()
 
     def experiment_hyperparameter():
         layer_dims = [64, 32, 10]
@@ -1498,7 +1498,7 @@ def main():
         hyperparameter_to_print(historys_find,"find: ")
         plot_hyperparameter_fine(historys_grid, historys_rand,historys_find)
         plt.show()
-        parameters,history = mini_batch_multi_adam_L_layer_model(train_X, train_y, layer_dims,50,0.011996793940295387,dev_X, dev_y,64, 0.9, 0.999,1.0328861041058034e-05)
+        parameters,history = mini_batch_multi_adam_L_layer_model(train_X, train_y, layer_dims,50,0.014650244778091629,dev_X, dev_y,64, 0.9, 0.999,2.3834174836194105e-06)
         predict_test = predict_muti_class(parameters, test_X)
         test_accuracy=np.mean(predict_test == np.argmax(test_y, axis=0))
 
@@ -1506,7 +1506,7 @@ def main():
         print("최종 모델 dev 정확도: ", history["test_accuracy"][-1])
         print("최종 모델 test 정확도: ", test_accuracy)
 
-    #experiment_hyperparameter()
+    experiment_hyperparameter()
 
 
 
