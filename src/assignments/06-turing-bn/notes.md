@@ -287,7 +287,7 @@ W^{[l]}a^{[l-1](i)}
 
 E[aZ+b]=aE[Z]+b
 \\
-\operatorname{Var}(aZ+b)=a^2\operatorname{Var}(Z)
+{Var}(aZ+b)=a^2{Var}(Z)
 
 ```
 
