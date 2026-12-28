@@ -285,10 +285,14 @@ W^{[l]}a^{[l-1](i)}
 따라서 Z라는 확률변수로 정의하면 Z가 증가할 때 평균과 표준편차 또한 증가하게 된다.
 ```math
 
+\begin{aligned}
 E[aZ+b]=aE[Z]+b
+
 \\
+
 {Var}(aZ+b)=a^2{Var}(Z)
 
+\end{aligned}
 ```
 
 이로 인해 최종적으로 정규화 된 $Z_{norm} 값은 동일하게 된다. 
@@ -302,7 +306,7 @@ E[aZ+b]=aE[Z]+b
 \begin{aligned}
 
 Z_{norm}&=\frac{10Z-10\mu}{\sqrt{10^2\sigma^2+\epsilon}}\\
-        &=\frac{10(Z-\mu)}{10(\sqrt{\sigma^2+\epsilon/10^2})}
+        &=\frac{10(Z-\mu)}{10(\sqrt{\sigma^2+\epsilon/10^2})}\\
         &=\frac{(Z-\mu)}{(\sqrt{\sigma^2+\epsilon/10^2})} 
         
 \end{aligned}
