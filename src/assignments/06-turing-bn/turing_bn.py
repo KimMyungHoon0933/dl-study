@@ -1506,6 +1506,12 @@ def main():
         print("최종 모델 dev 정확도: ", history["test_accuracy"][-1])
         print("최종 모델 test 정확도: ", test_accuracy)
 
+        parameters,history = mini_batch_multi_adam_L_layer_model(train_X, train_y, layer_dims,50,0.011996793940295387,dev_X, dev_y,64, 0.9, 0.999,1.0328861041058034e-05)
+        predict_test = predict_muti_class(parameters, test_X)
+        test_accuracy=np.mean(predict_test == np.argmax(test_y, axis=0))
+
+        print("fine 모델 test 정확도: ", test_accuracy)
+
     experiment_hyperparameter()
 
 
