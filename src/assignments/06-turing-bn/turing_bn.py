@@ -469,7 +469,7 @@ def linear_forward_batch_norm(A_prev, W,gamma,beta,mean_run=None,var_run=None,b=
         mean = mean_run
         var = var_run  
         
-    Z_norm=(Z-mean)/ np.sqrt(var+1e-7)
+    Z_norm=(Z-mean)/ np.sqrt(var+1e-5)
     Z_til=gamma*Z_norm+beta
 
     cache["W"] = W 
@@ -556,9 +556,9 @@ def linear_activation_backward_batch_norm(dA, cache, activation,b_test=None):
         dZ = dA * (cache["Z_til"] > 0)
 
     if b_test==None:
-        dA_prev,dW,dbeta,dgamma =linear_backward_batch_norm(dZ, cache,1e-7)
+        dA_prev,dW,dbeta,dgamma =linear_backward_batch_norm(dZ, cache,1e-5)
     else:
-        dA_prev,dW,dbeta,dgamma,db =linear_backward_batch_norm(dZ, cache,1e-7,b_test=b_test)
+        dA_prev,dW,dbeta,dgamma,db =linear_backward_batch_norm(dZ, cache,1e-5,b_test=b_test)
         return dA_prev,dW,dbeta,dgamma,db 
     return dA_prev,dW,dbeta,dgamma #dA_prev= (n^[l],m) dW=(n^[l],n^[l-1]) db=(n^[l],1)
         
