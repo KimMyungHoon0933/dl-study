@@ -718,6 +718,7 @@ def mini_batch_L_layer_model_batch_norm(X, Y, layer_dims, epoch_num_iterations, 
         history["test_accuracy"].append(np.mean(predict_test == y_test))
         end = time.time()
         history["epoch_time"].append(end-total_start)
+        history["update_count"]=update_count
 
     total_end=time.time()
     history["total_time"] = time.time() - total_start
@@ -873,6 +874,7 @@ def evaluate_batch_norm(X, Y, parameters, batch_size):
 
     m = X.shape[1]
     correct = 0
+    predictions=[]
 
     for i in range(0, m, batch_size):
 
@@ -886,7 +888,17 @@ def evaluate_batch_norm(X, Y, parameters, batch_size):
         prediction = np.argmax(ZL, axis=0)
         y = np.argmax(Y_batch, axis=0)
 
+        predictions.append(prediction)
+
         correct += np.sum(prediction == y)
+    
+    predictions = np.concatenate(predictions)  
+
+    if batch_size == 1:
+        print("예측 결과:", predictions[:3])
+        print("실제 결과:", np.argmax(Y, axis=0)[:3])
+        print("클래스별 예측 개수:", np.bincount(predictions, minlength=10))
+        print("예측한 클래스 종류:", np.unique(predictions))
 
     return correct / m
 
@@ -1326,7 +1338,7 @@ def main():
 
         #학습률 테이블 생성
         parameters,history_lr_001=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,0.01,dev_X,dev_y,64)
-        parameters,history_lr_1=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,1,dev_X,dev_y,64)
+        parameters_lr_1,history_lr_1=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,1,dev_X,dev_y,64)
         
         history_to_batch_norm_table_lr(history_lr_001,"bn 없음 학습률=0.01: ")
         history_to_batch_norm_table_lr(history_lr_1,"bn 없음 학습률=1: ")
@@ -1358,6 +1370,8 @@ def main():
         plt.yscale("log")
         plt.show()
 
+        print("이동 평균 업데이트 횟수: ", history_He_bn["update_count"])
+
 
         dev_accuracy_360=evaluate_batch_norm(dev_X,dev_y,parameters_He_bn,360)
         print("dev 360개를 한 묶음으로 넣어 구한 통계 dev 정확도:" ,dev_accuracy_360)
@@ -1368,8 +1382,25 @@ def main():
         dev_accuracy_1=evaluate_batch_norm(dev_X,dev_y,parameters_He_bn,1)
         print("dev 1개를 넣어 구한 통계 dev 정확도:" ,dev_accuracy_1)
 
+
+        AL, ZL, caches_randn_001 = L_model_forward(dev_X,parameters_randn_001 )
+
+        L = len(caches_randn_001)
+
+        A_last_randn_001 = caches_randn_001[f"{L-1}"]["A"]
+
+        AL, ZL, caches_lr_001 = L_model_forward(dev_X, parameters_lr_1)
+
+        L = len(caches_lr_001)
+
+        A_last_lr_001 = caches_lr_001[f"{L-1}"]["A"]
+        print("randn*0.01 마지막 은닉층(A^[L-1]) 출력: ", A_last_randn_001[:, 0])
+        print("lr=1 마지막 은닉층(A^[L-1]) 출력(샘플 1): ", A_last_lr_001[:, 0])
+        print("lr=1 마지막 은닉층(A^[L-1]) 출력(샘플 2): ", A_last_lr_001[:, 1])
+        print("lr=1 마지막 은닉층(A^[L-1]) 출력(샘플 3): ", A_last_lr_001[:, 2])
+
     #experiment_batch_normlization()
-    #experiment_batch_normlization_table()
+    experiment_batch_normlization_table()
 
     def experiment_hyperparameter():
         layer_dims = [64, 32, 10]
@@ -1475,7 +1506,7 @@ def main():
         print("최종 모델 dev 정확도: ", history["test_accuracy"][-1])
         print("최종 모델 test 정확도: ", test_accuracy)
 
-    experiment_hyperparameter()
+    #experiment_hyperparameter()
 
 
 
