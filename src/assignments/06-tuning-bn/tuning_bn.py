@@ -729,6 +729,15 @@ def mini_batch_L_layer_model_batch_norm(X, Y, layer_dims, epoch_num_iterations, 
     return parameters, history
 
 
+def count_parameters(parameters):
+    total = 0
+
+    for key, value in parameters.items():
+        total += value.size
+
+    return total
+
+
 def flatten_grads_batch(grads):
     L = sum(key.startswith("dW") for key in grads)
     parts = []
@@ -1125,10 +1134,13 @@ def main():
 
     train_X, dev_X, test_X = X_tr.T / 16.0, X_dv.T / 16.0, X_te.T / 16.0  # (64, 1077), (64, 360), (64, 360)
     train_y, dev_y, test_y = y_tr.reshape(1, -1), y_dv.reshape(1, -1), y_te.reshape(1, -1)
- 
+
+    print("원 핫 코드 검증: ",one_hot(np.array([[0, 2, 1]]), 3))
+
     train_y=one_hot(train_y,10)
     dev_y=one_hot(dev_y,10)
     test_y=one_hot(test_y,10)
+
 
     print("test 데이터셋 shape: ",train_y.shape)
 
@@ -1400,6 +1412,11 @@ def main():
 
         L = len(caches_lr_001)
 
+        print("배치정규화를 쓰지 않은 신경망 파라미터 갯수: ",count_parameters(parameters_He))
+        print("배치정규화를 쓴 신경망 파라미터 갯수: ",count_parameters(parameters_He_bn))
+
+
+
         A_last_lr_001 = caches_lr_001[f"{L-1}"]["A"]
         print("randn*0.01 마지막 은닉층(A^[L-1]) 출력: ", A_last_randn_001[:, 0])
         print("lr=1 마지막 은닉층(A^[L-1]) 출력(샘플 1): ", A_last_lr_001[:, 0])
@@ -1480,6 +1497,9 @@ def main():
         lo =  np.min(lr_list)
         hi =  np.max(lr_list)
 
+        print("lo: ",lo)
+        print("hi: ",hi)
+
         rng = np.random.default_rng(1)
         r_lr  = rng.uniform(np.log10(lo), np.log10(hi), 10)
         r_eps = rng.uniform(-8, -4, 10)
@@ -1513,7 +1533,7 @@ def main():
         print("최종 모델 dev 정확도: ", history["test_accuracy"][-1])
         print("최종 모델 test 정확도: ", test_accuracy)
 
-        parameters,history = mini_batch_multi_adam_L_layer_model(train_X, train_y, layer_dims,50,0.011996793940295387,dev_X, dev_y,64, 0.9, 0.999,1.0328861041058034e-05)
+        parameters,history = mini_batch_multi_adam_L_layer_model(train_X, train_y, layer_dims,50,0.005434095360850463,dev_X, dev_y,64, 0.9, 0.999,1.6322223380376209e-07)
         predict_test = predict_muti_class(parameters, test_X)
         test_accuracy=np.mean(predict_test == np.argmax(test_y, axis=0))
 
