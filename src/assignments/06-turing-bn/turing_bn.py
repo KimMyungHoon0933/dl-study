@@ -862,7 +862,7 @@ def history_to_batch_norm_table(history,title):
 
 def history_to_batch_norm_table_lr(history,title):
 
-    print(title,"10 epoch 시점 비용: " , history["cost_list"][10])
+    print(title,"10 epoch 시점 비용: " , history["cost_list"][9])
     print(title,"최종 시점 비용: " , history["cost_list"][-1])
     print(title,"학습 정확도: " , history["train_accuracy"][-1])
     print(title,"dev 정확도: " , history["test_accuracy"][-1])
