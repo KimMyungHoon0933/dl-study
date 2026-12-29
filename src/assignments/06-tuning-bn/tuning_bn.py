@@ -729,13 +729,37 @@ def mini_batch_L_layer_model_batch_norm(X, Y, layer_dims, epoch_num_iterations, 
     return parameters, history
 
 
-def count_parameters(parameters):
-    total = 0
+def count_parameters(parameters,title):
+
+    W_count = 0
+    b_count = 0
+    gamma_count = 0
+    beta_count = 0
+    total_count={}
 
     for key, value in parameters.items():
-        total += value.size
 
-    return total
+        if key.startswith("W"):
+            W_count += value.size
+
+        elif key.startswith("gamma"):
+            gamma_count += value.size
+
+        elif key.startswith("beta"):
+            beta_count += value.size
+
+        elif key.startswith("b"):
+            b_count += value.size
+
+    total = W_count + b_count + gamma_count + beta_count
+
+    print(title,"W 개수:", W_count)
+    print(title,"b 개수:", b_count)
+    print(title,"gamma 개수:", gamma_count)
+    print(title,"beta 개수:", beta_count)
+    print(title,"전체 파라미터 수:", total)
+    
+    return ""
 
 
 def flatten_grads_batch(grads):
@@ -1412,8 +1436,8 @@ def main():
 
         L = len(caches_lr_001)
 
-        print("배치정규화를 쓰지 않은 신경망 파라미터 갯수: ",count_parameters(parameters_He))
-        print("배치정규화를 쓴 신경망 파라미터 갯수: ",count_parameters(parameters_He_bn))
+        count_parameters(parameters_He,"배치정규화를 쓰지 않은 신경망 파라미터 갯수: ")
+        count_parameters(parameters_He_bn,"배치정규화를 쓴 신경망 파라미터 갯수: ")
 
 
 
