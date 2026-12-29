@@ -852,7 +852,7 @@ def initialize_b_batch_norm(layer_dims):
 def history_to_batch_norm_table(history,title):
 
     print(title,"0회 시점 비용: " , history["initial_train_cost"])
-    print(title,"10 epoch 시점 비용: " , history["cost_list"][10])
+    print(title,"10 epoch 시점 비용: " , history["cost_list"][9])
     print(title,"최종 시점 비용: " , history["cost_list"][-1])
     print(title,"학습 정확도: " , history["train_accuracy"][-1])
     print(title,"dev 정확도: " , history["test_accuracy"][-1])
@@ -996,11 +996,15 @@ def hyperparameter_to_print(historys,title):
         lr = history["lr"]
         eps = history["eps"]
         dev_accuracy = history["test_accuracy"][-1]
+        dev_cost = history["test_cost_list"][-1]
 
         lr_set.add(lr)
 
-        if dev_accuracy > best_accuracy:
+        if (dev_accuracy > best_accuracy or
+            (dev_accuracy == best_accuracy and dev_cost < best_cost)):
+
             best_accuracy = dev_accuracy
+            best_cost = dev_cost
             best_lr = lr
             best_eps = eps
 
@@ -1037,11 +1041,14 @@ def grid_accuracy_to_print(historys_grid):
 def get_top5_history(historys):
 
     dev_accuracy = []
+    dev_cost = []
 
     for history in historys:
-        dev_accuracy.append(history["test_accuracy"][-1])
 
-    indices = np.argsort(dev_accuracy)[::-1][:5]
+        dev_accuracy.append(history["test_accuracy"][-1])
+        dev_cost.append(history["test_cost_list"][-1])
+
+    indices = np.lexsort((dev_cost, -np.array(dev_accuracy)))[:5]
 
     top5 = []
 
@@ -1198,8 +1205,8 @@ def main():
         cost_function_plot(history,'layer_dims=[64,32,10]')
         plt.show()
 
-    #experiment_softmax_valid()
-    #experiment_softmax_table()
+    experiment_softmax_valid()
+    experiment_softmax_table()
 
     def experiment_batch_normlization():
 
@@ -1298,8 +1305,8 @@ def main():
         parameters_randn_001_bn=initialize_parameters_deep_batch_norm(layer_dims,method="randn001")
 
         #실제 학습
-        parameters,history_randn_001=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64,parameters=parameters_randn_001)
-        parameters,history_randn_001_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64,parameters=parameters_randn_001_bn)
+        parameters,history_randn_001=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,100,0.1,dev_X,dev_y,64,parameters=parameters_randn_001)
+        parameters,history_randn_001_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,100,0.1,dev_X,dev_y,64,parameters=parameters_randn_001_bn)
 
         history_to_batch_norm_table(history_randn_001,"bn 없음 randn*0.01: ")
         history_to_batch_norm_table(history_randn_001_bn,"bn 있음 randn*0.01: ")
@@ -1308,8 +1315,8 @@ def main():
         train_cost_function_plot(history_randn_001_bn,title='bn o randn*0.01')
 
         #He 학습
-        parameters_He,history_He=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64)
-        parameters_He_bn,history_He_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64)
+        parameters_He,history_He=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,100,0.1,dev_X,dev_y,64)
+        parameters_He_bn,history_He_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,100,0.1,dev_X,dev_y,64)
 
         history_to_batch_norm_table(history_He,"bn 없음 He: ")
         history_to_batch_norm_table(history_He_bn,"bn 있음 He: ")
@@ -1322,8 +1329,8 @@ def main():
         parameters_randn_10_bn=initialize_parameters_deep_batch_norm(layer_dims,method="randn10")
 
         #randn * 10 학습
-        parameters,history_randn_10=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64,parameters=parameters_randn_10)
-        parameters,history_randn_10_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,200,0.1,dev_X,dev_y,64,parameters=parameters_randn_10_bn)
+        parameters,history_randn_10=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,100,0.1,dev_X,dev_y,64,parameters=parameters_randn_10)
+        parameters,history_randn_10_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,100,0.1,dev_X,dev_y,64,parameters=parameters_randn_10_bn)
 
         history_to_batch_norm_table(history_randn_10,"bn 없음 randn*10: ")
         history_to_batch_norm_table(history_randn_10_bn,"bn 있음 randn*10: ")
@@ -1337,17 +1344,17 @@ def main():
 
 
         #학습률 테이블 생성
-        parameters,history_lr_001=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,0.01,dev_X,dev_y,64)
-        parameters_lr_1,history_lr_1=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,200,1,dev_X,dev_y,64)
+        parameters,history_lr_001=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,100,0.01,dev_X,dev_y,64)
+        parameters_lr_1,history_lr_1=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,100,1,dev_X,dev_y,64)
         
         history_to_batch_norm_table_lr(history_lr_001,"bn 없음 학습률=0.01: ")
         history_to_batch_norm_table_lr(history_lr_1,"bn 없음 학습률=1: ")
 
 
-        parameters,history_lr_001_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,200,0.01,dev_X,dev_y,64)
-        parameters,history_lr_1_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,200,1,dev_X,dev_y,64)
+        parameters,history_lr_001_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,100,0.01,dev_X,dev_y,64)
+        parameters,history_lr_1_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,100,1,dev_X,dev_y,64)
 
-        history_to_batch_norm_table_lr(history_lr_001,"bn 있음 학습률=0.01: ")
+        history_to_batch_norm_table_lr(history_lr_001_bn,"bn 있음 학습률=0.01: ")
         history_to_batch_norm_table_lr(history_lr_1_bn,"bn 있음 학습률=1: ")
 
         train_cost_function_plot(history_lr_001,title='lr=0.01')
@@ -1399,8 +1406,8 @@ def main():
         print("lr=1 마지막 은닉층(A^[L-1]) 출력(샘플 2): ", A_last_lr_001[:, 1])
         print("lr=1 마지막 은닉층(A^[L-1]) 출력(샘플 3): ", A_last_lr_001[:, 2])
 
-    #experiment_batch_normlization()
-    #experiment_batch_normlization_table()
+    experiment_batch_normlization()
+    experiment_batch_normlization_table()
 
     def experiment_hyperparameter():
         layer_dims = [64, 32, 10]
