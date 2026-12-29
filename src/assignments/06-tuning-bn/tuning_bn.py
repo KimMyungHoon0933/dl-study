@@ -1341,8 +1341,8 @@ def main():
         parameters_randn_001_bn=initialize_parameters_deep_batch_norm(layer_dims,method="randn001")
 
         #실제 학습
-        parameters,history_randn_001=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,100,0.1,dev_X,dev_y,64,parameters=parameters_randn_001)
-        parameters,history_randn_001_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,100,0.1,dev_X,dev_y,64,parameters=parameters_randn_001_bn)
+        trained_parameter_randn_001,history_randn_001=mini_batch_muticlass_L_layer_model(train_X,train_y,layer_dims,100,0.1,dev_X,dev_y,64,parameters=parameters_randn_001)
+        trained_parameters_randn_001_bn,history_randn_001_bn=mini_batch_L_layer_model_batch_norm(train_X,train_y,layer_dims,100,0.1,dev_X,dev_y,64,parameters=parameters_randn_001_bn)
 
         history_to_batch_norm_table(history_randn_001,"bn 없음 randn*0.01: ")
         history_to_batch_norm_table(history_randn_001_bn,"bn 있음 randn*0.01: ")
@@ -1426,7 +1426,7 @@ def main():
         print("dev 1개를 넣어 구한 통계 dev 정확도:" ,dev_accuracy_1)
 
 
-        AL, ZL, caches_randn_001 = L_model_forward(dev_X,parameters_randn_001 )
+        AL, ZL, caches_randn_001 = L_model_forward(dev_X,trained_parameter_randn_001 )
 
         L = len(caches_randn_001)
 
