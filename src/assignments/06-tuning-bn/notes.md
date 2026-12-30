@@ -608,9 +608,8 @@ grid의 경우 학습률을 총 5개를 탐색하였다.
 
 - **원인**
 
-역전파 함수에서 linear_backward 함수의 경우 추가된 감마와 베타에 맞춰 수정하였지만 
-linear_activation_backward 함수에서 dZ를 $\tilde Z$로 계산하지 않고 
-Z로 계산하는 오류가 있었다.
+역전파 함수에서 linear_backward 함수의 경우 추가된 감마와 베타에 맞춰 수정하였지만 <br>
+linear_activation_backward 함수에서 dZ를 $\tilde Z$로 계산하지 않고 Z로 계산하는 오류가 있었다.
 
 코드 
 ```
