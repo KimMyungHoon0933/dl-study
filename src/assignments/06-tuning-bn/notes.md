@@ -458,10 +458,6 @@ bias correction을 적용하여도 값에 차이가 거의 없게 되어 필요�
 <img src="../../../images/07-turing-bn/하이퍼파라미터 산점도.png" width="650">
 
 
-### 4.3 범위 좁힌 뒤 탐색(coarse-to-fine 방식)
-
-**결과 표**
-
 ### 4.3 범위 좁힌 뒤 탐색 (Coarse-to-Fine)
 
 **학습률 탐색 범위**
