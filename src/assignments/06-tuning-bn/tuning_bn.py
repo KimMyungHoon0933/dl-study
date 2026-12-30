@@ -44,16 +44,18 @@ from sklearn.model_selection import train_test_split
 
 
 def one_hot(y, C):
+    # Y= (1,m)
     y = y.reshape(-1)
     m = y.shape[0]
     Y = np.zeros((C, m))
 
     Y[y, np.arange(m)] = 1
 
-    return Y
+    return Y # Y = (c,m)
 
 
 def softmax(Z):
+    # Z = (c,m)
     n=Z.shape[1]
     A = np.zeros_like(Z, dtype=float)
     total=0
@@ -64,9 +66,10 @@ def softmax(Z):
         total=np.sum(t)
         A[:,i:i+1]=t/total
 
-    return A
+    return A # A = (c,m)
 
 def softmax_no_max_minus(Z):
+    # Z = (c,m)
     n=Z.shape[1]
     A = np.zeros_like(Z, dtype=float)
     total=0
@@ -77,9 +80,10 @@ def softmax_no_max_minus(Z):
         total=np.sum(t)
         A[:,i:i+1]=t/total
 
-    return A
+    return A# A = (c,m)
 
 def compute_cost_cross(ZL,Y):
+    #ZL= (n^L,m)  Y= (1,m)
     ZL=ZL-np.max(ZL,axis=0, keepdims=True)
     t=np.exp(ZL)
     sum_t=np.sum(t,axis=0,keepdims=True)
@@ -88,8 +92,9 @@ def compute_cost_cross(ZL,Y):
     yk_zk_sum=np.sum(yk_zk,axis=0,keepdims=True)
     
     L=log_sum_t-yk_zk_sum
-    mean_L=np.mean(L)
-    return mean_L
+    J=np.mean(L)
+    return J # J= (1,m)
+
     
 
 #모델 역전파 
