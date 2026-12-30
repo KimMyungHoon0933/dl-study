@@ -255,7 +255,7 @@ def debug_muticlass_gradient_checks_test(X,Y):
     parameters={}
     rng = np.random.default_rng(0)
 
-    indices = rng.random.permutation(X.shape[1])[:20]
+    indices = rng.permutation(X.shape[1])[:20]
     X_shuffled = X[:, indices]
     Y_shuffled = Y[:, indices]
 
@@ -411,7 +411,7 @@ def cost_function_plot(history,title):
 
     horizontal = np.arange(1, len(history["cost_list"]) + 1)
     plt.plot(horizontal, history["cost_list"], label=f"{title} train")
-    plt.plot(horizontal, history["test_cost_list"], label=f"{title} test")
+    plt.plot(horizontal, history["test_cost_list"], label=f"{title} dev")
 
     plt.title(f"cost_function")
     plt.xlabel("num_iterations")
@@ -830,7 +830,7 @@ def debug_batch_norm_gradient_checks_test(X,Y):
     parameters={}
     rng = np.random.default_rng(0)
 
-    indices = rng.random.permutation(X.shape[1])[:20]
+    indices = rng.permutation(X.shape[1])[:20]
     X_shuffled = X[:, indices]
     Y_shuffled = Y[:, indices]
 
