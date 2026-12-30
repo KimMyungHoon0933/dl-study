@@ -491,7 +491,7 @@ def linear_forward_batch_norm(A_prev, W,gamma,beta,mean_run=None,var_run=None,b=
     return Z_til,cache # Z = (n^l,m)
     
 def linear_activation_forward_batch_norm(A_prev, W, gamma,beta, activation,mean_run=None,var_run=None,b=None):
-    # A_prev = (n^l,m) W = (n^l,n^l-1) b = (n^l,1) 
+    # A_prev=(n^[l-1],m), W=(n^[l],n^[l-1]) gamma=(n^[l],1), beta=(n^[l],1)s
     Z,cache = linear_forward_batch_norm(A_prev, W, gamma,beta,mean_run,var_run,b)
     A = activation(Z)
 
@@ -564,8 +564,8 @@ def linear_activation_backward_batch_norm(dA, cache, activation,b_test=None):
         dA_prev,dW,dbeta,dgamma =linear_backward_batch_norm(dZ, cache,1e-5)
     else:
         dA_prev,dW,dbeta,dgamma,db =linear_backward_batch_norm(dZ, cache,1e-5,b_test=b_test)
-        return dA_prev,dW,dbeta,dgamma,db 
-    return dA_prev,dW,dbeta,dgamma #dA_prev= (n^[l],m) dW=(n^[l],n^[l-1]) db=(n^[l],1)
+        return dA_prev,dW,dbeta,dgamma,db # dA_prev=(n^[l-1],m) dW=(n^[l],n^[l-1]) dbeta=(n^[l],1), dgamma=(n^[l],1) db=(n^[l],1) 
+    return dA_prev,dW,dbeta,dgamma # dA_prev=(n^[l-1],m) dW=(n^[l],n^[l-1]) dbeta=(n^[l],1), dgamma=(n^[l],1) 
         
 #모델 역전파 
 
