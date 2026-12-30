@@ -266,9 +266,9 @@ def debug_muticlass_gradient_checks_test(X,Y):
         parameters[f"b{l}"] = rng.normal(size=(layer_dims[l], 1)) * 0.1
     
     #기울기 계산 
-    np.random.seed(0)
+    np.random.seed(3)
     AL,ZL,caches=L_model_forward(X_shuffled,parameters)
-    np.random.seed(0)
+    np.random.seed(3)
     grads=L_model_backward_muticlass(ZL,Y_shuffled,caches)
     analytic_grad = flatten_grads(grads)
 
