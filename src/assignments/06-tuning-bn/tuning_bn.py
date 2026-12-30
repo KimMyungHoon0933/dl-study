@@ -1147,7 +1147,6 @@ def plot_hyperparameter_fine(historys_grid, historys_rand,historys_find):
     plt.scatter(find_lr, find_acc,
                 color="yellow", marker="x", label="Fine", alpha=0.8)
 
-
     plt.xscale("log")
 
     plt.xlabel("Learning Rate (α)")
