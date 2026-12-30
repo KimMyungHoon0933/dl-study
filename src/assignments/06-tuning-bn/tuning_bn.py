@@ -83,7 +83,7 @@ def softmax_no_max_minus(Z):
     return A# A = (c,m)
 
 def compute_cost_cross(ZL,Y):
-    #ZL= (n^L,m)  Y= (1,m)
+    #ZL= (n^L,m)  Y= (c,m)
     ZL=ZL-np.max(ZL,axis=0, keepdims=True)
     t=np.exp(ZL)
     sum_t=np.sum(t,axis=0,keepdims=True)
@@ -93,13 +93,13 @@ def compute_cost_cross(ZL,Y):
     
     L=log_sum_t-yk_zk_sum
     J=np.mean(L)
-    return J # J= (1,m)
+    return J # J= ()
 
     
 
 #모델 역전파 
 def L_model_backward_muticlass(ZL, Y, caches):
-     #ZL= (n^L,m)  Y= (1,m)
+     #ZL= (n^L,m)  Y= (c,m)
     grads={}
     L= len(caches)
 
@@ -127,14 +127,15 @@ def L_model_backward_muticlass(ZL, Y, caches):
 
 
 def predict_muti_class(parameters, X):
+    #	X=(n^[0],m)
     _, ZL, _ = L_model_forward(X, parameters)
 
     prediction = np.argmax(ZL, axis=0)
 
-    return prediction
+    return prediction # (m,)
 
 def mini_batch_muticlass_L_layer_model(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,parameters=None,time_limit=None):
-    #X=(n^[0],m) Y = (1,m)
+    #X=(n^[0],m) Y = (c,m)
     L=len(layer_dims)
     if parameters is None:
         parameters = initialize_parameters_deep(layer_dims)
@@ -295,7 +296,7 @@ def debug_muticlass_gradient_checks_test(X,Y):
     return error
 
 def full_muticlass_L_layer_model(X, Y, layer_dims, num_iterations, learning_rate, X_test, Y_test,parameters=None):
-    #X=(n^[0],m) Y = (1,n)
+    #X=(n^[0],m) Y = (c,m)
     L=len(layer_dims)
     if parameters is None:
         parameters = initialize_parameters_deep(layer_dims)
@@ -501,7 +502,7 @@ def linear_activation_forward_batch_norm(A_prev, W, gamma,beta, activation,mean_
 
 #순전파
 def L_model_forward_batch_norm(X, parameters,mean_run=None,var_run=None,b_test=None):
-    # X = (l^[0],m)
+    # X = (n^[0],m)
     caches={}
     A_prev=X
     L = sum(key.startswith("W") for key in parameters)
@@ -551,9 +552,8 @@ def linear_backward_batch_norm(dZ_tilde, cache,epsilon,b_test=None):
 
     if b_test != None:
         db = np.sum(dZ,axis=1 ,keepdims= True)/dZ.shape[1]
-        return dA_prev,dW,dbeta,dgamma ,db
-    return dA_prev,dW,dbeta,dgamma  #dA_prev= (n^[l],m) dW=(n^[l],n^[l-1]) db=(n^[l],1)
-
+        return dA_prev,dW,dbeta,dgamma ,db # dA_prev=(n^[l-1],m) dW=(n^[l],n^[l-1]) dbeta=(n^[l],1), dgamma=(n^[l],1) db=(n^[l],1) 
+    return dA_prev,dW,dbeta,dgamma# dA_prev=(n^[l-1],m) dW=(n^[l],n^[l-1]) dbeta=(n^[l],1), dgamma=(n^[l],1) 
 # 역전파 dz 계산
 def linear_activation_backward_batch_norm(dA, cache, activation,b_test=None):
         #dZ= (n^[l],m)
@@ -570,7 +570,7 @@ def linear_activation_backward_batch_norm(dA, cache, activation,b_test=None):
 #모델 역전파 
 
 def L_model_backward_batch_norm(ZL, Y, caches,b_test=None):
-     #ZL= (n^L,m)  Y= (1,m)
+     #ZL= (n^L,m)  Y= (c,m)
     grads={}
     L= len(caches)
 
@@ -620,15 +620,16 @@ def update_parameters_batch_norm(parameters, grads, learning_rate):
     return parameters #W=(n^[l],n^[l-1]) db=(n^[l],1)
 
 def predict_muti_class_batch_norm(parameters, X,mean_run,var_run):
+    #X=(n^[0],m)
     _, ZL, _ = L_model_forward_batch_norm(X, parameters,mean_run,var_run)
 
     prediction = np.argmax(ZL, axis=0)
 
-    return prediction
+    return prediction # (m,)
 
 #전체 모델 
 def mini_batch_L_layer_model_batch_norm(X, Y, layer_dims, epoch_num_iterations, learning_rate, X_test, Y_test,mini_batch_size,parameters=None,time_limit=None):
-    #X=(n^[0],m) Y = (1,m)
+    #X=(n^[0],m) Y = (c ,m)
     L=len(layer_dims)
     if parameters is None:
         parameters = initialize_parameters_deep_batch_norm(layer_dims)
