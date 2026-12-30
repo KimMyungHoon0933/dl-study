@@ -255,7 +255,7 @@ def debug_muticlass_gradient_checks_test(X,Y):
     parameters={}
     rng = np.random.default_rng(0)
 
-    indices = np.random.permutation(X.shape[1])[:20]
+    indices = rng.random.permutation(X.shape[1])[:20]
     X_shuffled = X[:, indices]
     Y_shuffled = Y[:, indices]
 
@@ -339,9 +339,13 @@ def full_muticlass_L_layer_model(X, Y, layer_dims, num_iterations, learning_rate
             predict_test = predict_muti_class(parameters, X_test)
 
             history["accuracy_iterations"].append(i + 1)
-            history["train_accuracy"].append(np.mean(predict_train == Y))
-            history["test_accuracy"].append(np.mean(predict_test == Y_test))
+            history["train_accuracy"].append(
+                np.mean(predict_train == np.argmax(Y, axis=0))
+            )
 
+            history["test_accuracy"].append(
+                np.mean(predict_test == np.argmax(Y_test, axis=0))
+            )
     return parameters, history
 
 
@@ -826,7 +830,7 @@ def debug_batch_norm_gradient_checks_test(X,Y):
     parameters={}
     rng = np.random.default_rng(0)
 
-    indices = np.random.permutation(X.shape[1])[:20]
+    indices = rng.random.permutation(X.shape[1])[:20]
     X_shuffled = X[:, indices]
     Y_shuffled = Y[:, indices]
 
