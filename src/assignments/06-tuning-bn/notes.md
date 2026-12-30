@@ -618,7 +618,7 @@ def linear_activation_backward_batch_norm(dA, cache, activation):
     if (activation == relu):
         dZ = dA * (cache["Z"] > 0)
 
-    dA_prev,dW,dbeta,dgamma =linear_backward_batch_norm(dZ, cache,1e-7)
+    dA_prev,dW,dbeta,dgamma =linear_backward_batch_norm(dZ, cache,1e-5)
     return dA_prev,dW,dbeta,dgamma ## dA_prev=(n^[l-1],m) dW=(n^[l],n^[l-1]) dbeta=(n^[l],1), dgamma=(n^[l],1) 
         
 ```
@@ -634,7 +634,7 @@ def linear_activation_backward_batch_norm(dA, cache, activation):
     if (activation == relu):
         dZ = dA * (cache["Z_til"] > 0)
 
-    dA_prev,dW,dbeta,dgamma =linear_backward_batch_norm(dZ, cache,1e-7)
+    dA_prev,dW,dbeta,dgamma =linear_backward_batch_norm(dZ, cache,1e-5)
     return dA_prev,dW,dbeta,dgamma ## dA_prev=(n^[l-1],m) dW=(n^[l],n^[l-1]) dbeta=(n^[l],1), dgamma=(n^[l],1) 
         
 ```
