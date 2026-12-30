@@ -285,7 +285,7 @@ def debug_muticlass_gradient_checks_test(X,Y):
                 restored_parameters[key] = theta[start:start + size].reshape(shape)
                 start += size
         
-        np.random.seed(0)
+        np.random.seed(3)
         _, ZL, _ = L_model_forward(X_shuffled, restored_parameters)
         return compute_cost_cross(ZL, Y_shuffled)
     
@@ -834,7 +834,7 @@ def debug_batch_norm_gradient_checks_test(X,Y):
     X_shuffled = X[:, indices]
     Y_shuffled = Y[:, indices]
 
-    np.random.seed(0)
+    np.random.seed(3)
     for l in range(1,L):
         
         if l == L-1:
@@ -1145,7 +1145,7 @@ def plot_hyperparameter_fine(historys_grid, historys_rand,historys_find):
                 color="red", marker="x", label="Random", alpha=0.8)
 
     plt.scatter(find_lr, find_acc,
-                color="yellow", marker="x", label="find", alpha=0.8)
+                color="yellow", marker="x", label="Fine", alpha=0.8)
 
 
     plt.xscale("log")
