@@ -599,7 +599,49 @@ grid의 경우 학습률을 총 5개를 탐색하였다.
 
 ## 막혔던 것 
 
-없음
+- **증상**
+
+> batch-norm 기울기 오차:  0.5625897898743206
+
+배치 정규화를 구현 하는 과정에서 기울기 오차가 크게 나오는 에러가 발생하였다.
+
+
+- **원인**
+
+역전파 함수에서 linear_backward 함수의 경우 추가된 감마와 베타에 맞춰 수정하였지만 
+linear_activation_backward 함수에서 dZ를 $tilde Z$로 계산하지 않고 
+Z로 계산하는 오류가 있었다.
+
+코드 
+```
+def linear_activation_backward_batch_norm(dA, cache, activation):
+        #dZ= (n^[l],m)
+    if (activation == relu):
+        dZ = dA * (cache["Z"] > 0)
+
+    dA_prev,dW,dbeta,dgamma =linear_backward_batch_norm(dZ, cache,1e-7)
+    return dA_prev,dW,dbeta,dgamma ## dA_prev=(n^[l-1],m) dW=(n^[l],n^[l-1]) dbeta=(n^[l],1), dgamma=(n^[l],1) 
+        
+```
+
+- **해결**
+
+따라서 $tilde Z$로 계산하게 하여 오류를 해결하였다.
+
+코드 
+```
+def linear_activation_backward_batch_norm(dA, cache, activation):
+        #dZ= (n^[l],m)
+    if (activation == relu):
+        dZ = dA * (cache["Z_til"] > 0)
+
+    dA_prev,dW,dbeta,dgamma =linear_backward_batch_norm(dZ, cache,1e-7)
+    return dA_prev,dW,dbeta,dgamma ## dA_prev=(n^[l-1],m) dW=(n^[l],n^[l-1]) dbeta=(n^[l],1), dgamma=(n^[l],1) 
+        
+```
+
+
+
 
 
 ## 아직 모르겠는 것
